@@ -246,6 +246,7 @@
     <ClInclude Include="EspLines\Memory\MemoryPatch.hpp" />
     <ClInclude Include="EspLines\Memory\Mono.hpp" />
     <ClInclude Include="EspLines\Offsets.hpp" />
+    <ClInclude Include="EspLines\OffsetsTable.hpp" />
     <ClInclude Include="EspLines\Player.h" />
     <ClInclude Include="EspLines\Visuals\Namegun.h" />
     <ClInclude Include="EspLines\Visuals\Visual.hpp" />

@@ -12,6 +12,7 @@
 #include <src/Overlay/Overlay.hpp>
 #include <src/Globals.hpp>
 #include <EspLines/Data/Data.hpp>
+#include <EspLines/OffsetsTable.hpp>
 #include <EspLines/Data/Aimbot.hpp>
 #include <EspLines/Data/SniperAI.hpp>
 #include <EspLines/Features/MarkTeamLand.hpp>
@@ -532,6 +533,19 @@ static bool ApkSubTabButton(const char* label, bool selected, float width)
 int APIENTRY WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 {
     Security();
+
+    // Consolidated per-target offset table: default target is Free Fire v7a.
+    NullOffsets::ApplyTarget(NullOffsets::TargetId::FF_V7A);
+    {
+        char logPath[MAX_PATH]{};
+        ::GetModuleFileNameA(nullptr, logPath, MAX_PATH);
+        std::string lp(logPath);
+        const std::size_t slash = lp.find_last_of("\\/");
+        if (slash != std::string::npos) lp.resize(slash + 1); else lp.clear();
+        lp += "offsets_summary.log";
+        NullOffsets::WriteOffsetSummaryLog(lp.c_str());
+        OutputDebugStringA(NullOffsets::BuildOffsetSummary(false).c_str());
+    }
 
     Engine::Init();
 
