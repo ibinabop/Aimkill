@@ -1,0 +1,24 @@
+# Build outputs / caches
+.vs/
+**/.vs/
+examples/example_win32_directx11/Release/
+examples/example_win32_directx11/Debug/
+examples/example_win32_directx11/x64/
+examples/example_win32_directx11/Win32/
+examples/packages/
+examples/EXE_new/
+*.obj
+*.iobj
+*.ipdb
+*.pdb
+*.ilk
+*.exp
+*.tlog
+*.log
+*.tmp
+
+# Runtime artifacts
+examples/EXE/*.exe
+examples/EXE/*.pdb
+examples/EXE/imgui.ini
+imgui.ini

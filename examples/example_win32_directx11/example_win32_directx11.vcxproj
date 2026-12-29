@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{9F316E83-5AE5-4939-A723-305A94F48005}</ProjectGuid>
+    <RootNamespace>example_win32_directx11</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>NULL CHEATS</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <CharacterSet>Unicode</CharacterSet>
+    <PlatformToolset>v145</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v145</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <PlatformToolset>v145</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v145</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(ProjectDir)$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>$(ProjectDir)$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)$(Configuration)\</IntDir>
+    <IncludePath>$(ProjectDir)\ext\DirectX;$(ProjectDir)\ext\DirectX\Include;$(ProjectDir)\ext\MinHook\;$(ProjectDir)\;$(IncludePath)</IncludePath>
+    <LibraryPath>$(ProjectDir)\ext\DirectX\Lib\x64;$(ProjectDir)\;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(ProjectDir)$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>..\EXE\</OutDir>
+    <IntDir>$(ProjectDir)$(Configuration)\</IntDir>
+    <IncludePath>$(ProjectDir)\ext\DirectX;$(ProjectDir)\ext\DirectX\Include;$(ProjectDir)\;$(ProjectDir)\ext\MinHook\;$(IncludePath)</IncludePath>
+    <LibraryPath>$(ProjectDir)\ext\DirectX\Lib\x64;$(ProjectDir)\;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>..\..;..\..\backends;%(AdditionalIncludeDirectories);</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 /FS %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>d3d11.lib;d3dcompiler.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(DXSDK_DIR)/Lib/x86;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <SubSystem>Console</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>..\..;..\..\backends;%(AdditionalIncludeDirectories);</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 /FS %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>d3d11.lib;d3dcompiler.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(DXSDK_DIR)/Lib/x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <SubSystem>Console</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <AdditionalIncludeDirectories>..\..;..\..\backends;%(AdditionalIncludeDirectories);</AdditionalIncludeDirectories>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <AdditionalOptions>/utf-8 /FS %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <AdditionalDependencies>d3d11.lib;d3dcompiler.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(DXSDK_DIR)/Lib/x86;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <SubSystem>Console</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <AdditionalIncludeDirectories>..\..;..\..\backends;%(AdditionalIncludeDirectories);</AdditionalIncludeDirectories>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <AdditionalOptions>/utf-8 /FS %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <AdditionalDependencies>d3d11.lib;d3dcompiler.lib;dxgi.lib;Winhttp.lib;winmm.lib;freetype.lib;ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(DXSDK_DIR)/Lib/x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <SubSystem>Windows</SubSystem>
+      <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
+      <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\imconfig.h" />
+    <ClInclude Include="..\..\imgui.h" />
+    <ClInclude Include="..\..\imgui_edited.hpp" />
+    <ClInclude Include="..\..\imgui_freetype.h" />
+    <ClInclude Include="..\..\imgui_internal.h" />
+    <ClInclude Include="..\..\backends\imgui_impl_dx11.h" />
+    <ClInclude Include="..\..\backends\imgui_impl_win32.h" />
+    <ClInclude Include="..\..\imgui_settings.h" />
+    <ClInclude Include="Adb\lazy_importer.h" />
+    <ClInclude Include="Adb\obfusheader.h" />
+    <ClInclude Include="auth\auth.hpp" />
+    <ClInclude Include="auth\CustomKeyAuth.hpp" />
+    <ClInclude Include="auth\AuthlyX.h" />
+    <ClInclude Include="auth\json.hpp" />
+    <ClInclude Include="auth\LoginSecure.h" />
+    <ClInclude Include="auth\skStr.h" />
+    <ClInclude Include="auth\utils.hpp" />
+    <ClInclude Include="ChamsPipe.h" />
+    <ClInclude Include="src\apk_bridge.h" />
+    <ClInclude Include="src\apk_features.hpp" />
+    <ClInclude Include="DiscordRPC\Discord.h" />
+    <ClInclude Include="DiscordSDK\src\backoff.h" />
+    <ClInclude Include="DiscordSDK\src\connection.h" />
+    <ClInclude Include="DiscordSDK\src\discord_register.h" />
+    <ClInclude Include="DiscordSDK\src\discord_rpc.h" />
+    <ClInclude Include="DiscordSDK\src\msg_queue.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\allocators.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\cursorstreamwrapper.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\document.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\encodedstream.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\encodings.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\error\en.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\error\error.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\filereadstream.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\filewritestream.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\fwd.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\internal\biginteger.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\internal\clzll.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\internal\diyfp.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\internal\dtoa.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\internal\ieee754.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\internal\itoa.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\internal\meta.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\internal\pow10.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\internal\regex.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\internal\stack.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\internal\strfunc.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\internal\strtod.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\internal\swap.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\istreamwrapper.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\memorybuffer.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\memorystream.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\msinttypes\inttypes.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\msinttypes\stdint.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\ostreamwrapper.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\pointer.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\prettywriter.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\rapidjson.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\reader.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\schema.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\stream.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\stringbuffer.h" />
+    <ClInclude Include="DiscordSDK\src\rapidjson\writer.h" />
+    <ClInclude Include="DiscordSDK\src\rpc_connection.h" />
+    <ClInclude Include="DiscordSDK\src\serialization.h" />
+    <ClInclude Include="EspLines\Data\Aimbot.hpp" />
+    <ClInclude Include="EspLines\Data\Data.hpp" />
+    <ClInclude Include="EspLines\Data\AimbotVisible.hpp" />
+    <ClInclude Include="EspLines\Data\MarkTeleport.hpp" />
+    <ClInclude Include="EspLines\Data\NoGravityFly.hpp" />
+    <ClInclude Include="EspLines\Data\ForceAim.hpp" />
+    <ClInclude Include="EspLines\Data\JoinMatchRequestProbe.hpp" />
+    <ClInclude Include="EspLines\Data\SilentAimSafe.hpp" />
+    <ClInclude Include="EspLines\Data\SniperAI.hpp" />
+    <ClInclude Include="EspLines\Features\MarkTeamLand.hpp" />
+    <ClInclude Include="EspLines\Math\AimB.hpp" />
+    <ClInclude Include="EspLines\Math\Matrix4v4.hpp" />
+    <ClInclude Include="EspLines\Math\Quaternion.hpp" />
+    <ClInclude Include="EspLines\Math\TMatrix.hpp" />
+    <ClInclude Include="EspLines\Math\Vector\Vector2.hpp" />
+    <ClInclude Include="EspLines\Math\Vector\Vector3.hpp" />
+    <ClInclude Include="EspLines\Math\Vector\Vector4.hpp" />
+    <ClInclude Include="EspLines\Math\WordToScreen.hpp" />
+    <ClInclude Include="EspLines\Memory\AimbotHex.h" />
+    <ClInclude Include="EspLines\Memory\Memory.hpp" />
+    <ClInclude Include="EspLines\Memory\MemoryPatch.hpp" />
+    <ClInclude Include="EspLines\Memory\Mono.hpp" />
+    <ClInclude Include="EspLines\Offsets.hpp" />
+    <ClInclude Include="EspLines\Player.h" />
+    <ClInclude Include="EspLines\Visuals\Namegun.h" />
+    <ClInclude Include="EspLines\Visuals\Visual.hpp" />
+    <ClInclude Include="font.h" />
+    <ClInclude Include="icons.h" />
+    <ClInclude Include="icons_defines.h" />
+    <ClInclude Include="include\dx\debug.h" />
+    <ClInclude Include="include\dx\dx.h" />
+    <ClInclude Include="include\dx\handle.h" />
+    <ClInclude Include="Kernal\app_config.hpp" />
+    <ClInclude Include="Kernal\base11_app_config.hpp" />
+    <ClInclude Include="Kernal\base11_bluestacks.hpp" />
+    <ClInclude Include="Kernal\base11_impl_includes.hpp" />
+    <ClInclude Include="Kernal\base11_kernel_structs.hpp" />
+    <ClInclude Include="Kernal\base11_memory.hpp" />
+    <ClInclude Include="Kernal\base11_memory_engine.hpp" />
+    <ClInclude Include="Kernal\base11_types.hpp" />
+    <ClInclude Include="Kernal\bluestacks.hpp" />
+    <ClInclude Include="Kernal\framework.h" />
+    <ClInclude Include="Kernal\gva_memory_bridge.hpp" />
+    <ClInclude Include="Kernal\kernel_structs.hpp" />
+    <ClInclude Include="Kernal\maps_service.hpp" />
+    <ClInclude Include="Kernal\memoryengine.hpp" />
+    <ClInclude Include="Kernal\menu_runtime.hpp" />
+    <ClInclude Include="Kernal\obfusheader.h" />
+    <ClInclude Include="Kernal\overlay_runtime.hpp" />
+    <ClInclude Include="Kernal\pch.h" />
+    <ClInclude Include="Kernal\shared_data.h" />
+    <ClInclude Include="Kernal\startup_menu_state.hpp" />
+    <ClInclude Include="LagLogic.h" />
+    <ClInclude Include="main.h" />
+    <ClInclude Include="Memory\AdvAimMem.h" />
+    <ClInclude Include="Memory\AdvanceMem.h" />
+    <ClInclude Include="Memory\AimHexAll.hpp" />
+    <ClInclude Include="Memory\AimMem.h" />
+    <ClInclude Include="Memory\DLLInject.h" />
+    <ClInclude Include="Memory\Extrafunc.h" />
+    <ClInclude Include="Memory\GrejMem.h" />
+    <ClInclude Include="Memory\Header.h" />
+    <ClInclude Include="Memory\AimHex.hpp" />
+    <ClInclude Include="Memory\scope.h" />
+    <ClInclude Include="Memory\Smarty.h" />
+    <ClInclude Include="Memory\SmartyMem.h" />
+    <ClInclude Include="Memory\SniperFunc.h" />
+    <ClInclude Include="MinHook\include\MinHook.h" />
+    <ClInclude Include="MinHook\src\buffer.h" />
+    <ClInclude Include="MinHook\src\hde\hde32.h" />
+    <ClInclude Include="MinHook\src\hde\hde64.h" />
+    <ClInclude Include="MinHook\src\hde\pstdint.h" />
+    <ClInclude Include="MinHook\src\hde\table32.h" />
+    <ClInclude Include="MinHook\src\hde\table64.h" />
+    <ClInclude Include="MinHook\src\trampoline.h" />
+    <ClInclude Include="multibytes.h" />
+    <ClInclude Include="Particles\AnimVector.h" />
+    <ClInclude Include="Particles\Vector.hpp" />
+    <ClInclude Include="Portection\AntiAttach.h" />
+    <ClInclude Include="Portection\AntiLogin.h" />
+    <ClInclude Include="Portection\antivm.hpp" />
+    <ClInclude Include="Portection\Crypter.hpp" />
+    <ClInclude Include="Portection\FileDetector.h" />
+    <ClInclude Include="Portection\hyperv.hpp" />
+    <ClInclude Include="Portection\Lazy.h" />
+    <ClInclude Include="Portection\ProtectionXD.h" />
+    <ClInclude Include="Portection\SmartySafety.h" />
+    <ClInclude Include="Portection\SmartyxdSecurity.h" />
+    <ClInclude Include="Portection\VMDetect.h" />
+    <ClInclude Include="Sniper_Ultra.h" />
+    <ClInclude Include="SoundPLayer.h" />
+    <ClInclude Include="src\adb\adb.hpp" />
+    <ClInclude Include="src\adb\adb32.hpp" />
+    <ClInclude Include="src\adb\InitBaseFiles.h" />
+    <ClInclude Include="src\adb\lazy_importer.h" />
+    <ClInclude Include="src\adb\obfusheader.h" />
+    <ClInclude Include="src\adb\ProcessUtils.hpp" />
+    <ClInclude Include="src\Fonts\FontAwesome.hpp" />
+    <ClInclude Include="src\Fonts\FontBytes.hpp" />
+    <ClInclude Include="src\Fonts\FontInter.hpp" />
+    <ClInclude Include="src\Fonts\Fonts.hpp" />
+    <ClInclude Include="src\Fonts\icon.h" />
+    <ClInclude Include="src\Globals.hpp" />
+    <ClInclude Include="src\Overlay\Overlay.hpp" />
+    <ClInclude Include="src\Overlay\Render.hpp" />
+    <ClInclude Include="texture.h" />
+    <ClInclude Include="ui_new\null_audio.h" />
+    <ClInclude Include="ui_new\null_sim.h" />
+    <ClInclude Include="ui_new\null_texture.h" />
+    <ClInclude Include="ui_new\null_theme.h" />
+    <ClInclude Include="ui_new\null_widgets.h" />
+    <ClInclude Include="ui_new\stb_image.h" />
+    <ClInclude Include="windivert.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\imgui.cpp" />
+    <ClCompile Include="..\..\imgui_draw.cpp" />
+    <ClCompile Include="..\..\imgui_edited.cpp" />
+    <ClCompile Include="..\..\imgui_freetype.cpp" />
+    <ClCompile Include="..\..\imgui_tables.cpp" />
+    <ClCompile Include="..\..\imgui_widgets.cpp" />
+    <ClCompile Include="..\..\backends\imgui_impl_dx11.cpp" />
+    <ClCompile Include="..\..\backends\imgui_impl_win32.cpp" />
+    <ClCompile Include="DiscordRPC\Discord.cpp" />
+    <ClCompile Include="DiscordSDK\src\connection_win.cpp" />
+    <ClCompile Include="DiscordSDK\src\discord_register_win.cpp" />
+    <ClCompile Include="DiscordSDK\src\discord_rpc.cpp" />
+    <ClCompile Include="DiscordSDK\src\dllmain.cpp" />
+    <ClCompile Include="DiscordSDK\src\rpc_connection.cpp" />
+    <ClCompile Include="DiscordSDK\src\serialization.cpp" />
+    <ClCompile Include="EspLines\Data\Aimbot.cpp" />
+    <ClCompile Include="EspLines\Data\Data.cpp" />
+    <ClCompile Include="EspLines\Data\AimbotVisible.cpp" />
+    <ClCompile Include="EspLines\Data\MarkTeleport.cpp" />
+    <ClCompile Include="EspLines\Data\NoGravityFly.cpp" />
+    <ClCompile Include="EspLines\Data\ForceAim.cpp" />
+    <ClCompile Include="EspLines\Data\JoinMatchRequestProbe.cpp" />
+    <ClCompile Include="EspLines\Data\SilentAimSafe.cpp" />
+    <ClCompile Include="EspLines\Data\SniperAI.cpp" />
+    <ClCompile Include="EspLines\Features\MarkTeamLand.cpp" />
+    <ClCompile Include="EspLines\Visuals\Namegun.cpp" />
+    <ClCompile Include="EspLines\Visuals\Visual.cpp" />
+    <ClCompile Include="Kernal\base11_bluestacks.cpp" />
+    <ClCompile Include="Kernal\base11_kernel_structs.cpp" />
+    <ClCompile Include="Kernal\base11_memory_engine.cpp" />
+    <ClCompile Include="Kernal\bluestacks.cpp" />
+    <ClCompile Include="Kernal\gva_memory_bridge.cpp" />
+    <ClCompile Include="Kernal\kernel_structs.cpp" />
+    <ClCompile Include="Kernal\maps_service.cpp" />
+    <ClCompile Include="Kernal\memoryengine.cpp" />
+    <ClCompile Include="Kernal\menu_runtime.cpp" />
+    <ClCompile Include="Kernal\overlay_runtime.cpp" />
+    <ClCompile Include="Kernal\pch.cpp" />
+    <ClCompile Include="Kernal\shared_data.cpp" />
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="Memory\scope.cpp" />
+    <ClCompile Include="MinHook\src\buffer.c" />
+    <ClCompile Include="MinHook\src\hde\hde32.c" />
+    <ClCompile Include="MinHook\src\hde\hde64.c" />
+    <ClCompile Include="MinHook\src\hook.c" />
+    <ClCompile Include="MinHook\src\trampoline.c" />
+    <ClCompile Include="Particles\Vector.cpp" />
+    <ClCompile Include="Portection\AntiDebug.cpp" />
+    <ClCompile Include="Sound.h" />
+    <ClCompile Include="Encryptor.hpp" />
+    <ClCompile Include="src\adb\adb.cpp" />
+    <ClCompile Include="src\adb\adb32.cpp" />
+    <ClCompile Include="src\adb\ProcessUtils.cpp" />
+    <ClCompile Include="src\Fonts\Fonts.cpp" />
+    <ClCompile Include="src\Overlay\Overlay.cpp" />
+    <ClCompile Include="src\Overlay\Render.cpp" />
+    <ClCompile Include="src\apk_bridge.cpp" />
+    <ClCompile Include="ui_new\null_audio.cpp" />
+    <ClCompile Include="ui_new\null_sim.cpp" />
+    <ClCompile Include="ui_new\null_texture.cpp" />
+    <ClCompile Include="ui_new\null_widgets.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\misc\debuggers\imgui.natstepfilter" />
+    <None Include="..\..\misc\debuggers\imgui.natvis" />
+    <None Include="build_win32.bat" />
+    <None Include="imgui.ini" />
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="auth\libcurl.lib" />
+    <Library Include="auth\library_x64.lib" />
+    <Library Include="freetype.lib" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="resources.rc" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="..\packages\freetype.redist.2.8.0.1\build\native\freetype.redist.targets" Condition="Exists('..\packages\freetype.redist.2.8.0.1\build\native\freetype.redist.targets')" />
+    <Import Project="..\packages\freetype.2.8.0.1\build\native\freetype.targets" Condition="Exists('..\packages\freetype.2.8.0.1\build\native\freetype.targets')" />
+  </ImportGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\freetype.redist.2.8.0.1\build\native\freetype.redist.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\freetype.redist.2.8.0.1\build\native\freetype.redist.targets'))" />
+    <Error Condition="!Exists('..\packages\freetype.2.8.0.1\build\native\freetype.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\freetype.2.8.0.1\build\native\freetype.targets'))" />
+  </Target>
+  <Target Name="CopyNullAssets" AfterTargets="Build">
+    <ItemGroup>
+      <NullAssetFiles Include="$(ProjectDir)assets\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(NullAssetFiles)" DestinationFolder="$(OutDir)assets\" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
