@@ -71,7 +71,16 @@ enum class NullDashTab
     Vision,
     Brutal,
     Apk,
-    Gear
+    Gear,
+    // NULL V1 tabs (FF v7a target)
+    Punteria,
+    Exploits,
+    Esp,
+    Red,
+    Cuenta,
+    Ajustes,
+    Interfaz,
+    Teclas
 };
 
 struct NullRainDrop
@@ -117,8 +126,10 @@ struct NullFonts
 struct NullUIState
 {
     NullScreen  screen = NullScreen::Login;
-    NullDashTab tab    = NullDashTab::Setup;
+    NullDashTab tab    = NullDashTab::Punteria;
     int          apkSubTab = 0; // 0 = AIMKILL, 1 = MISC, 2 = LOOK
+    int          language = 0;  // 0 = Espanol (default), 1 = English, 2 = Portugues, 3 = Hindi, 4 = Arabic
+    int          apkTarget = 0; // Task 4 manual APK target index (0..3)
     bool         showPassword = false;
     bool         autoSave     = true;
     bool         registerMode = false;

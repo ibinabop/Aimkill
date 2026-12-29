@@ -32,6 +32,33 @@ namespace {
     std::mutex g_targetHostMtx;
     char g_targetHost[64] = "127.0.0.1";
 
+    // Explicit manual target package selected by the user (never auto-guessed).
+    std::mutex s_targetPkgMtx;
+    char s_targetPkg[128] = "com.dts.freefireth";
+
+    std::atomic<bool> s_userDisconnected{ false };
+    std::atomic<bool> s_injecting{ false };
+    std::mutex s_injectStatusMtx;
+    char s_injectStatus[96] = "No inyectado";
+
+    bool IsValidPackageName(const char* pkg) {
+        if (!pkg || !pkg[0]) return false;
+        size_t len = strlen(pkg);
+        if (len >= 120) return false;
+        for (size_t i = 0; i < len; ++i) {
+            const char c = pkg[i];
+            const bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                            (c >= '0' && c <= '9') || c == '.' || c == '_';
+            if (!ok) return false;
+        }
+        return true;
+    }
+
+    void SetInjectStatus(const char* text) {
+        std::lock_guard<std::mutex> lk(s_injectStatusMtx);
+        strncpy_s(s_injectStatus, text ? text : "", _TRUNCATE);
+    }
+
     std::mutex s_queueMtx;
     std::vector<std::pair<int, int>> s_pending;
 
@@ -374,7 +401,10 @@ namespace {
         return false;
     }
 
-    bool TryAutoInjectViaAdb() {
+    // Task 4: inject only into the explicitly selected package's PID. No package loop,
+    // no startup/refresh auto-inject. Only called from ApkBridge_Inject (Inject button).
+    bool TryAutoInjectViaAdb(const char* package) {
+        if (!IsValidPackageName(package)) return false;
         static ULONGLONG s_lastInj = 0;
         const ULONGLONG now = GetTickCount64();
         if (now - s_lastInj < 3500) return false;
@@ -385,15 +415,19 @@ namespace {
 
         EnsurePayloadsPushed(adb.c_str(), serial.c_str());
 
-        // Universal shell script:
-        // - detects su/root and runs the entire detection+injection block inside su -c
-        // - supports FF Max, FF Normal, FF India
-        // - falls back to find /data/app if /data/local/tmp/ payloads are missing
+        std::wstring pkgW;
+        {
+            const size_t len = strlen(package);
+            pkgW.reserve(len);
+            for (size_t i = 0; i < len; ++i) pkgW.push_back(static_cast<wchar_t>(package[i]));
+        }
+
+        // Injects libzeeshanpapa.so only into the PID owned by the selected package.
         std::wstring cmd = L"-s \"" + serial + L"\" shell \""
             L"INNER='"
-            L"for k in com.dts.freefiremax com.dts.freefireth com.garena.game.ffi; do "
+            L"k=" + pkgW + L"; "
             L"P=$(pidof $k 2>/dev/null); "
-            L"if [ -n \\\"$P\\\" ]; then "
+            L"[ -n \\\"$P\\\" ] || exit 2; "
             L"grep -q libil2cpp.so /proc/$P/maps || exit 1; "
             L"grep -q libzeeshanpapa.so /proc/$P/maps && exit 0; "
             L"if [ ! -s /data/local/tmp/libinject ]; then "
@@ -404,9 +438,7 @@ namespace {
             L"[ -n \\\"$F\\\" ] && cp \\\"$F\\\" /data/local/tmp/libzeeshanpapa.so; fi; "
             L"chmod 777 /data/local/tmp/libinject /data/local/tmp/libzeeshanpapa.so 2>/dev/null; "
             L"/data/local/tmp/libinject -pkg $k -lib /data/local/tmp/libzeeshanpapa.so -open -dl_memfd; "
-            L"exit $?; "
-            L"fi; "
-            L"done; exit 1"
+            L"exit $?;"
             L"'; "
             L"if [ \\\"$(id -u)\\\" = \\\"0\\\" ]; then "
             L"sh -c \\\"$INNER\\\"; "
@@ -478,16 +510,11 @@ namespace {
             return true;
         };
 
+        // Task 4: no automatic injection here. The socket only connects when the user
+        // explicitly pressed the Inject button for the selected package.
         SOCKET sock = INVALID_SOCKET;
         if (!attemptTcp(sock)) {
-            if (isLocal && TryAutoInjectViaAdb()) {
-                Sleep(250);
-                if (!attemptTcp(sock)) {
-                    return false;
-                }
-            } else {
-                return false;
-            }
+            return false;
         }
 
         {
@@ -513,6 +540,11 @@ namespace {
             }
 
             if (!s_connected) {
+                if (s_userDisconnected.load()) {
+                    for (int i = 0; i < 10 && s_running && s_userDisconnected.load(); ++i)
+                        Sleep(100);
+                    continue;
+                }
                 if (!TryConnect()) {
                     for (int i = 0; i < 20 && s_running && !s_forceReconnect; ++i)
                         Sleep(100);
@@ -568,8 +600,9 @@ namespace {
                             if (send(s_sock, inj, 7, 0) > 0 && recv(s_sock, injResp, sizeof(injResp) - 1, 0) > 0) {
                                 active = (strstr(injResp, "INJECT 1") != nullptr);
                             }
+                            // Task 4: never auto-inject from the worker loop; injection
+                            // only happens when the user presses Inject for the selected target.
                             if (!active) {
-                                TryAutoInjectViaAdb();
                                 if (send(s_sock, ping, 5, 0) > 0) {
                                     memset(resp, 0, sizeof(resp));
                                     if (recv(s_sock, resp, sizeof(resp) - 1, 0) > 0) {
@@ -616,8 +649,63 @@ void ApkBridge_Shutdown() {
 }
 
 void ApkBridge_Reconnect() {
+    s_userDisconnected = false;
     s_pushedFiles = false;
     s_forceReconnect = true;
+}
+
+// Task 4: manual injection for one explicit package (from the Inject button).
+bool ApkBridge_Inject(const char* package) {
+    if (!IsValidPackageName(package)) {
+        SetInjectStatus("Paquete invalido");
+        return false;
+    }
+    if (s_injecting.exchange(true)) return false;
+    {
+        std::lock_guard<std::mutex> lk(s_targetPkgMtx);
+        strncpy_s(s_targetPkg, package, _TRUNCATE);
+    }
+    SetInjectStatus("Inyectando...");
+    const bool ok = TryAutoInjectViaAdb(package);
+    if (ok) {
+        SetInjectStatus("Inyeccion enviada");
+        s_userDisconnected = false;
+        s_pushedFiles = false;
+        s_forceReconnect = true;
+    } else {
+        SetInjectStatus("Fallo de inyeccion (ADB/root/PID)");
+    }
+    s_injecting = false;
+    return ok;
+}
+
+void ApkBridge_Disconnect() {
+    s_userDisconnected = true;
+    {
+        std::lock_guard<std::mutex> lk(s_sockMtx);
+        CloseSocketLocked();
+    }
+    SetInjectStatus("Desconectado");
+}
+
+bool ApkBridge_IsInjecting() {
+    return s_injecting.load();
+}
+
+const char* ApkBridge_InjectStatusText() {
+    std::lock_guard<std::mutex> lk(s_injectStatusMtx);
+    return s_injectStatus;
+}
+
+void ApkBridge_SetTargetPackage(const char* package) {
+    if (!IsValidPackageName(package)) return;
+    std::lock_guard<std::mutex> lk(s_targetPkgMtx);
+    strncpy_s(s_targetPkg, package, _TRUNCATE);
+}
+
+const char* ApkBridge_GetTargetPackage() {
+    std::lock_guard<std::mutex> lk(s_targetPkgMtx);
+    return s_targetPkg;
 }
 
 bool ApkBridge_IsConnected() {

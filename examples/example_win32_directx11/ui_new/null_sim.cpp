@@ -1,6 +1,8 @@
 #include "null_sim.h"
 #include "null_audio.h"
 #include "null_widgets.h"
+#include <EspLines/OffsetsTable.hpp>
+#include <string>
 
 #include <algorithm>
 #include <cmath>
@@ -414,6 +416,29 @@ namespace NullSim
         return clicked;
     }
 
+    static const char* LangPick(const NullUIState& state, const char* es, const char* en, const char* pt, const char* hi, const char* ar)
+    {
+        switch (state.language)
+        {
+        case 1: return en;
+        case 2: return pt;
+        case 3: return hi;
+        case 4: return ar;
+        default: return es;
+        }
+    }
+
+    static bool IsV1Tab(NullDashTab t)
+    {
+        return t == NullDashTab::Punteria || t == NullDashTab::Exploits || t == NullDashTab::Esp ||
+               t == NullDashTab::Red || t == NullDashTab::Cuenta || t == NullDashTab::Ajustes ||
+               t == NullDashTab::Interfaz || t == NullDashTab::Teclas;
+    }
+
+    constexpr float kSidebarX = 16.0f;
+    constexpr float kSidebarY = 72.0f;
+    constexpr float kSidebarW = 150.0f;
+
     int DrawDashboardHeader(ImDrawList* dl, NullUIState& state, const NullFonts& fonts, const ImVec4& accent)
     {
         const float winW = static_cast<float>(NullTheme::kWinWidth);
@@ -427,96 +452,180 @@ namespace NullSim
         // Window controls far right
         int action = NullWidgets::DrawWindowControls(dl, ImVec2(winW, 0), 40.0f, false, state, accent);
 
-        struct TabDef { NullDashTab id; const char* label; float w; };
-        const TabDef tabs[] = {
-            { NullDashTab::Setup,  "Setup",  84.0f },
-            { NullDashTab::Combat, "Combat", 94.0f },
-            { NullDashTab::Vision, "Vision", 90.0f },
-            { NullDashTab::Brutal, "Brutal", 88.0f },
-            { NullDashTab::Apk,    "APK",    74.0f },
-            { NullDashTab::Gear,   "Gear",   78.0f },
+        const bool v1Layout = (NullOffsets::ActiveTarget() == NullOffsets::TargetId::FF_V7A);
+
+        // Left vertical sidebar panel
+        const float sbH = winH - kSidebarY - 16.0f;
+        ImVec2 sbMin(kSidebarX, kSidebarY);
+        ImVec2 sbMax(kSidebarX + kSidebarW, kSidebarY + sbH);
+        dl->AddRectFilled(sbMin, sbMax, NullTheme::U32(NullTheme::BgCard()), 14.0f);
+        dl->AddRect(sbMin, sbMax, NullTheme::U32(NullTheme::BorderDim()), 14.0f, 0, 1.0f);
+
+        struct SideItem { NullDashTab tab; const char* es; const char* en; const char* pt; const char* hi; const char* ar; };
+        struct SideGroup { const char* es; const char* en; const char* pt; const char* hi; const char* ar; const SideItem* items; int count; };
+
+        static const SideItem kV1Principal[] = {
+            { NullDashTab::Punteria, "Punter\\303\\255a", "Aim", "Mira", "\\340\\244\\250\\340\\244\\277\\340\\244\\266\\340\\244\\276\\340\\244\\250\\340\\244\\276", "\\330\\247\\331\\204\\330\\252\\330\\265\\331\\210\\331\\212\\330\\250" },
+            { NullDashTab::Esp, "ESP", "ESP", "ESP", "ESP", "ESP" },
+        };
+        static const SideItem kV1Tools[] = {
+            { NullDashTab::Exploits, "Exploits", "Exploits", "Exploits", "\\340\\244\\266\\340\\245\\213\\340\\244\\267", "\\330\\247\\331\\204\\330\\247\\330\\263\\330\\252\\330\\272\\331\\204\\330\\247\\330\\261\\330\\247\\330\\252" },
+            { NullDashTab::Brutal, "Brutal", "Brutal", "Brutal", "\\340\\244\\254\\340\\245\\215\\340\\244\\260\\340\\245\\201\\340\\244\\237\\340\\244\\262", "\\330\\271\\331\\206\\331\\201" },
+            { NullDashTab::Red, "Red", "Network", "Rede", "\\340\\244\\250\\340\\245\\207\\340\\244\\237\\340\\244\\265\\340\\244\\260\\340\\245\\215\\340\\244\\225", "\\330\\247\\331\\204\\330\\264\\330\\250\\331\\203\\330\\251" },
+            { NullDashTab::Apk, "APK", "APK", "APK", "APK", "APK" },
+        };
+        static const SideItem kV1System[] = {
+            { NullDashTab::Cuenta, "Cuenta", "Account", "Conta", "\\340\\244\\226\\340\\244\\276\\340\\244\\244\\340\\244\\276", "\\330\\247\\331\\204\\330\\255\\330\\263\\330\\247\\330\\250" },
+            { NullDashTab::Ajustes, "Ajustes", "Settings", "Ajustes", "\\340\\244\\270\\340\\245\\207\\340\\244\\237\\340\\244\\277\\340\\244\\202\\340\\244\\227", "\\330\\247\\331\\204\\330\\245\\330\\271\\330\\257\\330\\247\\330\\257\\330\\247\\330\\252" },
+            { NullDashTab::Interfaz, "Interfaz", "Interface", "Interface", "\\340\\244\\207\\340\\240\\245\\340\\244\\237\\340\\244\\260\\340\\244\\253\\340\\245\\207\\340\\244\\270", "\\330\\247\\331\\204\\331\\210\\330\\247\\330\\254\\331\\207\\330\\251" },
+            { NullDashTab::Teclas, "Teclas", "Keys", "Teclas", "\\340\\244\\225\\340\\245\\201\\340\\244\\202\\340\\244\\234\\340\\244\\277\\340\\244\\257\\340\\244\\276\\340\\244\\201", "\\330\\247\\331\\204\\331\\205\\331\\201\\330\\252\\330\\247\\330\\255" },
+        };
+        static const SideItem kAkGeneral[] = {
+            { NullDashTab::Setup, "Conexi\\303\\263n", "Setup", "Conex\\303\\243o", "\\340\\244\\225\\340\\244\\250\\340\\245\\207\\340\\244\\225\\340\\245\\215\\340\\244\\266\\340\\244\\250", "\\330\\247\\331\\204\\330\\247\\330\\252\\330\\265\\330\\247\\331\\204" },
+            { NullDashTab::Combat, "Combate", "Combat", "Combate", "\\340\\244\\257\\340\\245\\201\\340\\244\\246\\340\\245\\215\\340\\244\\247", "\\330\\247\\331\\204\\331\\202\\330\\252\\330\\247\\331\\204" },
+            { NullDashTab::Vision, "Visi\\303\\263n", "Vision", "Vis\\303\\243o", "\\340\\244\\246\\340\\245\\203\\340\\244\\267\\340\\245\\215\\340\\244\\237\\340\\244\\277", "\\330\\247\\331\\204\\330\\261\\330\\244\\331\\212\\330\\251" },
+            { NullDashTab::Brutal, "Brutal", "Brutal", "Brutal", "\\340\\244\\254\\340\\245\\215\\340\\244\\260\\340\\245\\201\\340\\244\\237\\340\\244\\262", "\\330\\271\\331\\206\\331\\201" },
+            { NullDashTab::Apk, "APK", "APK", "APK", "APK", "APK" },
+            { NullDashTab::Gear, "Ajustes", "Gear", "Ajustes", "\\340\\244\\270\\340\\245\\207\\340\\244\\237\\340\\244\\277\\340\\244\\202\\340\\244\\227", "\\330\\247\\331\\204\\330\\245\\330\\271\\330\\257\\330\\247\\330\\257\\330\\247\\330\\252" },
         };
 
-        const float gap = 8.0f;
-        float totalTabsW = 0.0f;
-        for (int i = 0; i < 6; ++i) totalTabsW += tabs[i].w + (i < 5 ? gap : 0.0f);
+        static const char* kGrpEs[] = { "PRINCIPAL", "HERRAMIENTAS", "SISTEMA" };
+        static const char* kGrpEn[] = { "MAIN", "TOOLS", "SYSTEM" };
+        static const char* kGrpPt[] = { "PRINCIPAL", "FERRAMENTAS", "SISTEMA" };
+        static const char* kGrpHi[] = { "\\340\\244\\256\\340\\245\\201\\340\\244\\226\\340\\245\\215\\340\\244\\257", "\\340\\244\\211\\340\\244\\252\\340\\244\\225\\340\\244\\260\\340\\243\\244", "\\340\\244\\270\\340\\244\\277\\340\\244\\270\\340\\245\\215\\340\\244\\237\\340\\244\\256" };
+        static const char* kGrpAr[] = { "\\330\\247\\331\\204\\330\\261\\330\\246\\331\\212\\330\\263\\331\\212", "\\330\\247\\331\\204\\330\\243\\330\\257\\331\\210\\330\\247\\330\\252", "\\330\\247\\331\\204\\331\\206\\330\\270\\330\\247\\331\\205" };
 
-        float tx = winW - 76.0f - totalTabsW;
-        const float ty = 20.0f;
-        const float th = 34.0f;
-
-        float targetLineX = tx;
-        float targetLineW = tabs[0].w;
-
-        ImFont* boldF = fonts.bold ? fonts.bold : ImGui::GetFont();
-        ImGui::PushFont(boldF);
-
-        for (int i = 0; i < 6; ++i)
+        SideGroup groups[3];
+        int groupCount = 0;
+        if (v1Layout)
         {
-            const auto& t = tabs[i];
-            const bool active = (state.tab == t.id);
-            ImVec2 tMin(tx, ty);
-            ImVec2 tMax(tx + t.w, ty + th);
-
-            ImGui::SetCursorScreenPos(tMin);
-            ImGui::InvisibleButton((std::string("##lx_tab_") + t.label).c_str(), ImVec2(t.w, th));
-            bool hov = ImGui::IsItemHovered();
-            if (ImGui::IsItemClicked())
-                state.tab = t.id;
-
-            if (active)
-            {
-                dl->AddRectFilled(tMin, tMax, NullTheme::WithAlpha(accent, 0.07f), NullTheme::kControlRounding);
-                dl->AddRect(tMin, tMax, NullTheme::U32(accent, 0.90f), NullTheme::kControlRounding, 0, 1.0f);
-                targetLineX = tMin.x;
-                targetLineW = t.w;
-            }
-            else if (hov)
-            {
-                dl->AddRectFilled(tMin, tMax, NullTheme::WithAlpha(accent, 0.03f), NullTheme::kControlRounding);
-            }
-
-            ImU32 col = active ? NullTheme::U32(accent)
-                : (hov ? NullTheme::U32(NullTheme::TextBright()) : IM_COL32(215, 214, 220, 235));
-
-            ImVec2 lblSz = ImGui::CalcTextSize(t.label);
-            const float contentW = lblSz.x + 20.0f;
-            const float cx = tMin.x + (t.w - contentW) * 0.5f;
-            dl->AddText(ImVec2(cx, tMin.y + (th - lblSz.y) * 0.5f), col, t.label);
-
-            ImVec2 ic(cx + lblSz.x + 13.0f, tMin.y + th * 0.5f);
-            switch (t.id)
-            {
-            case NullDashTab::Setup:  NullWidgets::DrawSetupIcon(dl, ic, 11.5f, col); break;
-            case NullDashTab::Combat: NullWidgets::DrawShuriken(dl, ic, 6.8f, 0.0f, col, false); break;
-            case NullDashTab::Vision: NullWidgets::DrawEyeIcon(dl, ic, 6.8f, col); break;
-            case NullDashTab::Brutal: NullWidgets::DrawToriiIcon(dl, ic, 12.0f, col); break;
-            case NullDashTab::Apk:    NullWidgets::DrawHexIcon(dl, ic, 6.6f, col); break;
-            case NullDashTab::Gear:   NullWidgets::DrawGearIcon(dl, ic, 6.4f, col); break;
-            }
-
-            tx += t.w + gap;
-        }
-        ImGui::PopFont();
-
-        if (!state.tabUnderlineInit)
-        {
-            state.tabUnderlineX    = targetLineX;
-            state.tabUnderlineW    = targetLineW;
-            state.tabUnderlineInit = true;
+            groups[0] = { kGrpEs[0], kGrpEn[0], kGrpPt[0], kGrpHi[0], kGrpAr[0], kV1Principal, 2 };
+            groups[1] = { kGrpEs[1], kGrpEn[1], kGrpPt[1], kGrpHi[1], kGrpAr[1], kV1Tools, 4 };
+            groups[2] = { kGrpEs[2], kGrpEn[2], kGrpPt[2], kGrpHi[2], kGrpAr[2], kV1System, 4 };
+            groupCount = 3;
         }
         else
         {
-            float lerp = (std::min)(1.0f, ImGui::GetIO().DeltaTime * 14.0f);
-            state.tabUnderlineX += (targetLineX - state.tabUnderlineX) * lerp;
-            state.tabUnderlineW += (targetLineW - state.tabUnderlineW) * lerp;
+            // Task 3: pattern-aimbot-only targets (Play Store arm64-v8a) expose only the
+            // rows that work without kernel offsets: Connect, APK, Gear.
+            if (NullOffsets::ActiveInfo().patternAimbotOnly)
+            {
+                SideItem kept[6];
+                int keptCount = 0;
+                for (int i = 0; i < 6; ++i)
+                {
+                    const NullDashTab tt = kAkGeneral[i].tab;
+                    if (tt == NullDashTab::Setup || tt == NullDashTab::Apk || tt == NullDashTab::Gear)
+                        kept[keptCount++] = kAkGeneral[i];
+                }
+                static SideItem kAkGeneralLimited[6];
+                for (int i = 0; i < keptCount; ++i) kAkGeneralLimited[i] = kept[i];
+                groups[0] = { "GENERAL", "GENERAL", "GERAL", "\\340\\244\\270\\340\\244\\276\\340\\244\\256\\340\\244\\276\\340\\244\\250\\340\\245\\215\\340\\244\\257", "\\330\\247\\331\\204\\330\\271\\330\\247\\331\\205", kAkGeneralLimited, keptCount };
+            }
+            else
+            {
+                groups[0] = { "GENERAL", "GENERAL", "GERAL", "\\340\\244\\270\\340\\244\\276\\340\\244\\256\\340\\244\\276\\340\\244\\250\\340\\245\\215\\340\\244\\257", "\\330\\247\\331\\204\\330\\271\\330\\247\\331\\205", kAkGeneral, 6 };
+            }
+            groupCount = 1;
         }
 
-        const float divY = 68.0f;
-        dl->AddLine(ImVec2(32.0f, divY), ImVec2(winW - 32.0f, divY), NullTheme::WithAlpha(accent, 0.25f), 1.0f);
-        dl->AddRectFilled(ImVec2(state.tabUnderlineX, divY - 1.0f),
-                          ImVec2(state.tabUnderlineX + state.tabUnderlineW, divY + 1.5f),
-                          NullTheme::U32(accent), 2.5f);
+        float ty = kSidebarY + 10.0f;
+        const float itemH = 30.0f;
+        const float itemX = kSidebarX + 8.0f;
+        const float itemW = kSidebarW - 16.0f;
+        ImFont* boldF = fonts.bold ? fonts.bold : ImGui::GetFont();
+        ImGui::PushFont(boldF);
+
+        for (int g = 0; g < groupCount; ++g)
+        {
+            const SideGroup& grp = groups[g];
+            const char* cap = LangPick(state, grp.es, grp.en, grp.pt, grp.hi, grp.ar);
+            dl->AddText(ImVec2(itemX + 4.0f, ty + 2.0f), NullTheme::U32(NullTheme::TextSubtle()), cap);
+            ty += 20.0f;
+
+            for (int i = 0; i < grp.count; ++i)
+            {
+                const SideItem& it = grp.items[i];
+                const bool active = (state.tab == it.tab);
+                ImVec2 tMin(itemX, ty);
+                ImVec2 tMax(itemX + itemW, ty + itemH);
+                ImGui::SetCursorScreenPos(tMin);
+                ImGui::InvisibleButton((std::string("##lx_side_") + std::to_string(static_cast<int>(it.tab))).c_str(), ImVec2(itemW, itemH));
+                const bool hov = ImGui::IsItemHovered();
+                if (ImGui::IsItemClicked())
+                    state.tab = it.tab;
+
+                if (active)
+                {
+                    dl->AddRectFilled(tMin, tMax, NullTheme::WithAlpha(accent, 0.12f), NullTheme::kControlRounding - 3.0f);
+                    dl->AddRect(tMin, tMax, NullTheme::WithAlpha(accent, 0.85f), NullTheme::kControlRounding - 3.0f, 0, 1.0f);
+                    dl->AddRectFilled(ImVec2(tMin.x + 4.0f, tMin.y + 7.0f), ImVec2(tMin.x + 6.5f, tMax.y - 7.0f), NullTheme::U32(accent), 1.25f);
+                }
+                else if (hov)
+                {
+                    dl->AddRectFilled(tMin, tMax, NullTheme::WithAlpha(accent, 0.05f), NullTheme::kControlRounding - 3.0f);
+                }
+
+                const char* lbl = LangPick(state, it.es, it.en, it.pt, it.hi, it.ar);
+                ImU32 col = active ? NullTheme::U32(accent) : (hov ? NullTheme::U32(NullTheme::TextBright()) : IM_COL32(210, 208, 216, 235));
+                ImVec2 lSz = ImGui::CalcTextSize(lbl);
+                dl->AddText(ImVec2(tMin.x + 14.0f, tMin.y + (itemH - lSz.y) * 0.5f), col, lbl);
+
+                ty += itemH + 3.0f;
+            }
+            ty += 8.0f;
+        }
+        ImGui::PopFont();
+
+        // Task 3: Connect Lib target dropdown pinned to the bottom of the sidebar.
+        static const char* kTargetLabels[] = {
+            "Free Fire v7a",
+            "Free Fire Play Store",
+            "Free Fire India",
+            "Free Fire MAX (Coming Soon)"
+        };
+        const int curTarget = static_cast<int>(NullOffsets::ActiveTarget());
+        const float ddW = kSidebarW - 20.0f;
+        const float ddY = kSidebarY + sbH - 42.0f;
+        ImGui::SetCursorScreenPos(ImVec2(kSidebarX + 10.0f, ddY));
+        ImGui::SetNextItemWidth(ddW);
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(8.0f, 6.0f));
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, NullTheme::U32(NullTheme::BgInput()));
+        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, NullTheme::U32(NullTheme::BgButtonHov()));
+        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, NullTheme::U32(NullTheme::BgButtonHov()));
+        ImGui::PushStyleColor(ImGuiCol_PopupBg, NullTheme::U32(NullTheme::BgCard()));
+        ImGui::PushStyleColor(ImGuiCol_Text, NullTheme::U32(NullTheme::TextBright()));
+        if (ImGui::BeginCombo("##lx_target_combo", kTargetLabels[curTarget < 0 || curTarget > 3 ? 0 : curTarget], ImGuiComboFlags_HeightLarge))
+        {
+            for (int i = 0; i < 4; ++i)
+            {
+                const bool sel = (i == curTarget);
+                if (ImGui::Selectable(kTargetLabels[i], sel) && !sel)
+                {
+                    const NullOffsets::TargetId nid = static_cast<NullOffsets::TargetId>(i);
+                    NullOffsets::ActiveTarget() = nid;
+                    NullOffsets::ApplyTarget(nid);
+                    if (nid == NullOffsets::TargetId::FF_V7A)
+                    {
+                        if (!IsV1Tab(state.tab)) state.tab = NullDashTab::Punteria;
+                    }
+                    else
+                    {
+                        if (IsV1Tab(state.tab)) state.tab = NullDashTab::Setup;
+                    }
+                }
+                if (sel) ImGui::SetItemDefaultFocus();
+            }
+            ImGui::EndCombo();
+        }
+        ImGui::PopStyleColor(5);
+        ImGui::PopStyleVar(2);
+
+        // Vertical separation between sidebar and content pane
+        dl->AddLine(ImVec2(kSidebarX + kSidebarW + 10.0f, kSidebarY), ImVec2(kSidebarX + kSidebarW + 10.0f, winH - 18.0f),
+                    NullTheme::WithAlpha(accent, 0.22f), 1.0f);
+
         return action;
     }
 

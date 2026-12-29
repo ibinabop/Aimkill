@@ -1,0 +1,2303 @@
+{
+ "Puntería": [
+  {
+   "kind": "section",
+   "label": "NÚCLEO DE APUNTADO"
+  },
+  {
+   "kind": "toggle",
+   "label": "Interruptor Maestro",
+   "hint": "Requerido por los modos de apuntado; se activa solo al elegir un modo",
+   "id": "F_Master"
+  },
+  {
+   "kind": "toggle",
+   "label": "AimLock",
+   "hint": "Bloqueo de cámara al objetivo",
+   "id": "F_AimLock"
+  },
+  {
+   "kind": "toggle",
+   "label": "Disparo Silencioso",
+   "hint": "Redirige las balas al objetivo",
+   "id": "F_Silent"
+  },
+  {
+   "kind": "toggle",
+   "label": "Furia",
+   "hint": "Aimbot agresivo",
+   "id": "F_Rage"
+  },
+  {
+   "kind": "toggle",
+   "label": "Apuntado Legítimo",
+   "hint": "Asistencia de apuntado suave",
+   "id": "F_Legit"
+  },
+  {
+   "kind": "toggle",
+   "label": "Agresivo",
+   "hint": "Ajuste instantáneo que ignora el límite de FOV",
+   "id": "F_Aggressive"
+  },
+  {
+   "kind": "toggle",
+   "label": "Disparo Automático",
+   "hint": "Dispara cuando un enemigo está bajo la mira",
+   "id": "F_TriggerBot"
+  },
+  {
+   "kind": "combo",
+   "label": "Prioridad de Objetivo",
+   "id": "V_TargetPriority",
+   "options": [
+    "Mira",
+    "Distancia",
+    "Vida Más Baja",
+    "Solo Visibles"
+   ],
+   "arr": "kPriority"
+  },
+  {
+   "kind": "section",
+   "label": "AJUSTES DE FURIA"
+  },
+  {
+   "kind": "toggle",
+   "label": "Siempre Activo",
+   "hint": "Fija el objetivo continuamente sin mantener una tecla",
+   "id": "F_RageAlwaysOn"
+  },
+  {
+   "kind": "combo",
+   "label": "Estilo de Bloqueo",
+   "id": "k:Estilo de Bloqueo",
+   "options": [
+    "Suave - Bloqueo Suave",
+    "Fuerte - Bloqueo Instantáneo"
+   ],
+   "arr": "kLockStyle"
+  },
+  {
+   "kind": "combo",
+   "label": "Tecla de Furia",
+   "id": "k:Tecla de Furia",
+   "options": [
+    "Ninguno",
+    "Click Izquierdo",
+    "Click Derecho",
+    "F",
+    "E",
+    "Q",
+    "R",
+    "Shift",
+    "Ctrl",
+    "Alt"
+   ],
+   "arr": "kTriggerKeys"
+  },
+  {
+   "kind": "combo",
+   "label": "Hueso Objetivo",
+   "id": "V_RageBone",
+   "options": [
+    "Cabeza",
+    "Cuello",
+    "Cadera",
+    "Raíz"
+   ],
+   "arr": "kBoneRage"
+  },
+  {
+   "kind": "combo",
+   "label": "Prioridad",
+   "id": "V_RagePriority",
+   "options": [
+    "Mira",
+    "Distancia",
+    "Vida Más Baja",
+    "Solo Visibles"
+   ],
+   "arr": "kPriority"
+  },
+  {
+   "kind": "toggle",
+   "label": "Varios Objetivos",
+   "hint": "Fija más de un enemigo",
+   "id": "F_RageMultiTarget"
+  },
+  {
+   "kind": "slider",
+   "label": "Máx. Objetivos",
+   "id": "V_RageMaxTargets",
+   "min": "1.f",
+   "max": "8.f",
+   "fmt": "%.0f",
+   "step": "1.f",
+   "suffix": ""
+  },
+  {
+   "kind": "slider",
+   "label": "FOV de Furia",
+   "id": "V_RageFov",
+   "min": "20.f",
+   "max": "600.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " px"
+  },
+  {
+   "kind": "slider",
+   "label": "Distancia de Furia",
+   "id": "V_RageDistance",
+   "min": "50.f",
+   "max": "500.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " m"
+  },
+  {
+   "kind": "slider",
+   "label": "Suavidad de Furia",
+   "id": "V_RageSmooth",
+   "min": "0.f",
+   "max": "20.f",
+   "fmt": "%.1f",
+   "step": "0.1f",
+   "suffix": ""
+  },
+  {
+   "kind": "slider",
+   "label": "Velocidad de Bloqueo",
+   "id": "V_RageLockSpeed",
+   "min": "0.05f",
+   "max": "5.f",
+   "fmt": "%.2fx",
+   "step": "0.05f",
+   "suffix": ""
+  },
+  {
+   "kind": "slider",
+   "label": "Mult. Predicción",
+   "id": "V_RageVelocityMult",
+   "min": "0.f",
+   "max": "3.f",
+   "fmt": "%.1fx",
+   "step": "0.1f",
+   "suffix": ""
+  },
+  {
+   "kind": "toggle",
+   "label": "Ignorar FOV",
+   "hint": "Fija cualquier objetivo en pantalla sin importar el FOV",
+   "id": "F_RageIgnoreFov"
+  },
+  {
+   "kind": "toggle",
+   "label": "Predicción",
+   "hint": "Adelanta objetivos en movimiento",
+   "id": "F_RagePrediction"
+  },
+  {
+   "kind": "toggle",
+   "label": "Congelar Enemigos",
+   "hint": "Mantiene quietos a los enemigos fijados mientras Furia está activo",
+   "id": "F_RageFreezeEnemies"
+  },
+  {
+   "kind": "toggle",
+   "label": "Disparo Instantáneo",
+   "hint": "Dispara al instante cuando se fija un objetivo",
+   "id": "F_RageInstantFire"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ignorar Aliados",
+   "hint": null,
+   "id": "F_RageTeamCheck"
+  },
+  {
+   "kind": "toggle",
+   "label": "Verificación de Visibilidad",
+   "hint": null,
+   "id": "F_RageVisibleCheck"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ignorar Derribados",
+   "hint": null,
+   "id": "F_RageIgnoreKnocked"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ignorar Bots",
+   "hint": null,
+   "id": "F_RageIgnoreBots"
+  },
+  {
+   "kind": "section",
+   "label": "AJUSTES DE AIMLOCK"
+  },
+  {
+   "kind": "combo",
+   "label": "Hueso Objetivo",
+   "id": "V_AimBone",
+   "options": [
+    "Cabeza",
+    "Cadera",
+    "Cuello"
+   ],
+   "arr": "kBoneAimLock"
+  },
+  {
+   "kind": "slider",
+   "label": "FOV de Apuntado",
+   "id": "V_AimFov",
+   "min": "20.f",
+   "max": "600.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " px"
+  },
+  {
+   "kind": "slider",
+   "label": "Suavidad",
+   "id": "V_AimSmooth",
+   "min": "1.f",
+   "max": "20.f",
+   "fmt": "%.1fx",
+   "step": "0.1f",
+   "suffix": ""
+  },
+  {
+   "kind": "slider",
+   "label": "Distancia Máxima",
+   "id": "V_AimDistance",
+   "min": "50.f",
+   "max": "500.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " m"
+  },
+  {
+   "kind": "slider",
+   "label": "Tiempo de Reacción",
+   "id": "V_AimReaction",
+   "min": "0.f",
+   "max": "200.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " ms"
+  },
+  {
+   "kind": "keycombo",
+   "label": "Tecla de Apuntado",
+   "hint": "Mantén para fijar sin disparar",
+   "id": "V_AimLockKey"
+  },
+  {
+   "kind": "toggle",
+   "label": "Verificación de Visibilidad",
+   "hint": null,
+   "id": "F_AimVisibleCheck"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ignorar Aliados",
+   "hint": null,
+   "id": "F_AimTeamCheck"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ignorar Derribados",
+   "hint": null,
+   "id": "F_AimIgnoreKnocked"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ignorar Bots",
+   "hint": null,
+   "id": "F_AimIgnoreBots"
+  },
+  {
+   "kind": "section",
+   "label": "AJUSTES DE DISPARO SILENCIOSO"
+  },
+  {
+   "kind": "combo",
+   "label": "Hueso Objetivo",
+   "id": "V_SilentBone",
+   "options": [
+    "Cabeza",
+    "Cuello",
+    "Cadera",
+    "Raíz"
+   ],
+   "arr": "kBoneSilent"
+  },
+  {
+   "kind": "slider",
+   "label": "FOV de Disparo Silencioso",
+   "id": "V_SilentFov",
+   "min": "20.f",
+   "max": "600.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " px"
+  },
+  {
+   "kind": "slider",
+   "label": "Distancia Máxima",
+   "id": "V_AimDistance",
+   "min": "50.f",
+   "max": "500.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " m"
+  },
+  {
+   "kind": "toggle",
+   "label": "Solo Headshots",
+   "hint": null,
+   "id": "F_AimHeadshotOnly"
+  },
+  {
+   "kind": "toggle",
+   "label": "Predicción",
+   "hint": "Adelanta objetivos en movimiento",
+   "id": "F_SilentPrediction"
+  },
+  {
+   "kind": "toggle",
+   "label": "Antiinvisible",
+   "hint": null,
+   "id": "F_SilentAntiInvisible"
+  },
+  {
+   "kind": "toggle",
+   "label": "Activar Solo al Disparar",
+   "hint": "APAGADO también permite usar la tecla manual de abajo",
+   "id": "F_SilentFireOnly"
+  },
+  {
+   "kind": "keycombo",
+   "label": "Tecla de Disparo Silencioso",
+   "hint": "Tecla manual para mantener (activa cuando Activar Solo al Disparar está apagado)",
+   "id": "V_SilentKey"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ignorar Aliados",
+   "hint": null,
+   "id": "F_AimTeamCheck"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ignorar Derribados",
+   "hint": null,
+   "id": "F_AimIgnoreKnocked"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ignorar Bots",
+   "hint": null,
+   "id": "F_AimIgnoreBots"
+  },
+  {
+   "kind": "section",
+   "label": "ASESINATO SILENCIOSO"
+  },
+  {
+   "kind": "toggle",
+   "label": "Asesinato Silencioso",
+   "hint": "Cada bala disparada se redirige al objetivo seleccionado",
+   "id": "F_SilentKill"
+  },
+  {
+   "kind": "combo",
+   "label": "Modo de Impacto",
+   "id": "V_SilentHitMode",
+   "options": [
+    "Normal (Tasas)",
+    "Disparo al Suelo",
+    "Solo Headshots",
+    "Cuerpo-A-Cabeza"
+   ],
+   "arr": "kSilentKillMode"
+  },
+  {
+   "kind": "slider",
+   "label": "Tasa de Cabeza",
+   "id": "V_HeadRate",
+   "min": "0.f",
+   "max": "5.f",
+   "fmt": "%.0f",
+   "step": "1.f",
+   "suffix": ""
+  },
+  {
+   "kind": "slider",
+   "label": "Tasa de Pecho",
+   "id": "V_ChestRate",
+   "min": "0.f",
+   "max": "5.f",
+   "fmt": "%.0f",
+   "step": "1.f",
+   "suffix": ""
+  },
+  {
+   "kind": "text",
+   "label": "Tasas: 5 = todos los disparos a la cabeza, 0 = ninguno. Pecho en 0 = 100% cabeza (el modo de impacto Normal alterna cabeza/pecho según estas tasas)."
+  },
+  {
+   "kind": "toggle",
+   "label": "Disparo al Suelo",
+   "hint": "Redirige la bala al punto más bajo del pecho",
+   "id": "F_SilentKillGround"
+  },
+  {
+   "kind": "toggle",
+   "label": "Forzar Headshot",
+   "hint": "Cada disparo de Asesinato Silencioso apunta a la cabeza",
+   "id": "F_SilentHeadshotOnly"
+  },
+  {
+   "kind": "toggle",
+   "label": "Cuerpo-A-Cabeza",
+   "hint": "Los impactos al cuerpo cuentan como impactos a la cabeza",
+   "id": "F_SilentBodyToHead"
+  },
+  {
+   "kind": "toggle",
+   "label": "Golpes Múltiples",
+   "hint": "Mantiene la redirección activa durante ráfagas de varios disparos",
+   "id": "F_SilentMultiHit"
+  },
+  {
+   "kind": "section",
+   "label": "AJUSTES DE LEGÍTIMO"
+  },
+  {
+   "kind": "combo",
+   "label": "Hueso Objetivo",
+   "id": "V_AimBone",
+   "options": [
+    "Cabeza",
+    "Cuello",
+    "Cadera",
+    "Raíz"
+   ],
+   "arr": "kBoneSilent"
+  },
+  {
+   "kind": "slider",
+   "label": "FOV de Apuntado",
+   "id": "V_AimFov",
+   "min": "20.f",
+   "max": "600.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " px"
+  },
+  {
+   "kind": "slider",
+   "label": "Suavidad",
+   "id": "V_AimSmooth",
+   "min": "1.f",
+   "max": "20.f",
+   "fmt": "%.1fx",
+   "step": "0.1f",
+   "suffix": ""
+  },
+  {
+   "kind": "slider",
+   "label": "Distancia Máxima",
+   "id": "V_AimDistance",
+   "min": "50.f",
+   "max": "500.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " m"
+  },
+  {
+   "kind": "slider",
+   "label": "Tiempo de Reacción",
+   "id": "V_AimReaction",
+   "min": "0.f",
+   "max": "200.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " ms"
+  },
+  {
+   "kind": "toggle",
+   "label": "Verificación de Visibilidad",
+   "hint": null,
+   "id": "F_AimVisibleCheck"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ignorar Aliados",
+   "hint": null,
+   "id": "F_AimTeamCheck"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ignorar Derribados",
+   "hint": null,
+   "id": "F_AimIgnoreKnocked"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ignorar Bots",
+   "hint": null,
+   "id": "F_AimIgnoreBots"
+  },
+  {
+   "kind": "section",
+   "label": "AJUSTES DE AGRESIVO"
+  },
+  {
+   "kind": "combo",
+   "label": "Hueso Objetivo",
+   "id": "V_AimBone",
+   "options": [
+    "Cabeza",
+    "Cadera",
+    "Cuello"
+   ],
+   "arr": "kBoneAimLock"
+  },
+  {
+   "kind": "slider",
+   "label": "FOV de Apuntado",
+   "id": "V_AimFov",
+   "min": "20.f",
+   "max": "600.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " px"
+  },
+  {
+   "kind": "slider",
+   "label": "Suavidad",
+   "id": "V_AimSmooth",
+   "min": "1.f",
+   "max": "20.f",
+   "fmt": "%.1fx",
+   "step": "0.1f",
+   "suffix": ""
+  },
+  {
+   "kind": "slider",
+   "label": "Distancia Máxima",
+   "id": "V_AimDistance",
+   "min": "50.f",
+   "max": "500.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " m"
+  },
+  {
+   "kind": "toggle",
+   "label": "Asistencia de Apuntado",
+   "hint": "Capa adicional de asistencia de disparo",
+   "id": "F_AimAssist"
+  },
+  {
+   "kind": "slider",
+   "label": "FOV de Asistencia",
+   "id": "V_AimAssistFov",
+   "min": "20.f",
+   "max": "600.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " px"
+  },
+  {
+   "kind": "slider",
+   "label": "Fuerza de Asistencia",
+   "id": "V_AimAssistStrength",
+   "min": "1.f",
+   "max": "100.f",
+   "fmt": "%.0f",
+   "step": "1.f",
+   "suffix": " %"
+  },
+  {
+   "kind": "keycombo",
+   "label": "Tecla de Asistencia",
+   "hint": "Mantén para asistir (Ninguno = solo al disparar)",
+   "id": "V_AimAssistKey"
+  },
+  {
+   "kind": "toggle",
+   "label": "Verificación de Visibilidad",
+   "hint": null,
+   "id": "F_AimVisibleCheck"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ignorar Aliados",
+   "hint": null,
+   "id": "F_AimTeamCheck"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ignorar Derribados",
+   "hint": null,
+   "id": "F_AimIgnoreKnocked"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ignorar Bots",
+   "hint": null,
+   "id": "F_AimIgnoreBots"
+  },
+  {
+   "kind": "text",
+   "label": "Activa un modo de apuntado arriba para ver sus listas y ajustes aquí."
+  },
+  {
+   "kind": "section",
+   "label": "DISPARO AUTOMÁTICO"
+  },
+  {
+   "kind": "combo",
+   "label": "Modo de Disparo",
+   "id": "V_TriggerMode",
+   "options": [
+    "Normal (Click Izq.)",
+    "Silencioso (Redirigido)"
+   ],
+   "arr": "kTriggerModes"
+  },
+  {
+   "kind": "combo",
+   "label": "Modo de Objetivo",
+   "id": "V_TriggerTargetMode",
+   "options": [
+    "Mira",
+    "Más Cercano"
+   ],
+   "arr": "kTriggerTargets"
+  },
+  {
+   "kind": "combo",
+   "label": "Hueso de Disparo",
+   "id": "V_TriggerBone",
+   "options": [
+    "Cabeza",
+    "Cuello",
+    "Pecho",
+    "Cuerpo"
+   ],
+   "arr": "kBoneTrigger"
+  },
+  {
+   "kind": "slider",
+   "label": "FOV de Disparo",
+   "id": "V_TriggerFov",
+   "min": "20.f",
+   "max": "500.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " px"
+  },
+  {
+   "kind": "slider",
+   "label": "Retraso de Disparo",
+   "id": "V_TriggerDelay",
+   "min": "0.f",
+   "max": "200.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " ms"
+  },
+  {
+   "kind": "keycombo",
+   "label": "Tecla de Disparo",
+   "hint": "Ninguno = dispara solo mientras el arma ya está disparando",
+   "id": "V_TriggerKey"
+  },
+  {
+   "kind": "text",
+   "label": "El límite de cadencia (110 ms) siempre está activo. Requiere-Munición / Pausa-al-Recargar: no implementado - esta versión no tiene offsets del juego para el estado de recarga ni la munición del cargador."
+  },
+  {
+   "kind": "toggle",
+   "label": "Apuntado Externo",
+   "hint": "Bloqueo externo por memoria pura (sin API del ratón); controla el ciclo de apuntado mientras está activo",
+   "id": "F_AimExternal"
+  },
+  {
+   "kind": "section",
+   "label": "APUNTADO EXTERNO"
+  },
+  {
+   "kind": "combo",
+   "label": "Hueso Externo",
+   "id": "V_AimExternalBone",
+   "options": [
+    "Cabeza",
+    "Cuello",
+    "Hombro Izquierdo",
+    "Hombro Derecho",
+    "Pecho",
+    "Cuerpo / Pelvis"
+   ],
+   "arr": "kBoneAimExternal"
+  },
+  {
+   "kind": "slider",
+   "label": "FOV Externo",
+   "id": "V_AimExternalFov",
+   "min": "20.f",
+   "max": "600.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " px"
+  },
+  {
+   "kind": "slider",
+   "label": "Distancia Externa",
+   "id": "V_AimExternalDistance",
+   "min": "50.f",
+   "max": "500.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " m"
+  },
+  {
+   "kind": "keycombo",
+   "label": "Tecla Externa",
+   "hint": "Mantén para fijar (Ninguno = solo al disparar)",
+   "id": "V_AimExternalKey"
+  },
+  {
+   "kind": "text",
+   "label": "Bloqueo de cámara por memoria pura: no se usa ninguna API del ratón. Por defecto solo actúa al disparar; la tecla opcional mantiene el bloqueo sin disparar."
+  },
+  {
+   "kind": "section",
+   "label": "PARÁMETROS DE APUNTADO"
+  },
+  {
+   "kind": "slider",
+   "label": "FOV de Apuntado",
+   "id": "V_AimFov",
+   "min": "20.f",
+   "max": "600.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " px"
+  },
+  {
+   "kind": "slider",
+   "label": "FOV de Disparo Silencioso",
+   "id": "V_SilentFov",
+   "min": "20.f",
+   "max": "600.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " px"
+  },
+  {
+   "kind": "slider",
+   "label": "Suavidad",
+   "id": "V_AimSmooth",
+   "min": "1.f",
+   "max": "20.f",
+   "fmt": "%.1fx",
+   "step": "0.1f",
+   "suffix": ""
+  },
+  {
+   "kind": "slider",
+   "label": "Distancia Máxima",
+   "id": "V_AimDistance",
+   "min": "50.f",
+   "max": "500.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " m"
+  },
+  {
+   "kind": "toggle",
+   "label": "Mostrar FOV",
+   "hint": "Dibuja en pantalla el anillo del FOV de apuntado activo",
+   "id": "F_ShowFov"
+  },
+  {
+   "kind": "section",
+   "label": "JUEGO SEGURO"
+  },
+  {
+   "kind": "toggle",
+   "label": "Juego Seguro",
+   "hint": "Limita Furia / Agresivo / AimLock / Disparo Automático (límite de bajas, gracia de aparición, límite de ajuste, retraso del primer disparo, probabilidad de fallo, límite de HS). El Disparo Silencioso no se ve afectado. 0 = valor seguro por defecto en cada deslizador.",
+   "id": "cfg:on"
+  },
+  {
+   "kind": "slider",
+   "label": "Máx. Bajas / Partida",
+   "id": "V_SafeMaxKills",
+   "min": "0.f",
+   "max": "100.f",
+   "fmt": "%.0f",
+   "step": "1.f",
+   "suffix": " (0=defecto)"
+  },
+  {
+   "kind": "slider",
+   "label": "Gracia de Aparición",
+   "id": "V_SafeSpawnGrace",
+   "min": "0.f",
+   "max": "300.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " s (0=defecto)"
+  },
+  {
+   "kind": "slider",
+   "label": "Límite de Ajuste",
+   "id": "V_SafeSnapMs",
+   "min": "0.f",
+   "max": "5000.f",
+   "fmt": "%.0f",
+   "step": "50.f",
+   "suffix": " ms (0=defecto)"
+  },
+  {
+   "kind": "slider",
+   "label": "Retraso del Primer Disparo",
+   "id": "V_SafeFirstShotMs",
+   "min": "0.f",
+   "max": "5000.f",
+   "fmt": "%.0f",
+   "step": "25.f",
+   "suffix": " ms (0=defecto)"
+  },
+  {
+   "kind": "slider",
+   "label": "Prob. de Fallo",
+   "id": "V_SafeMissPct",
+   "min": "0.f",
+   "max": "50.f",
+   "fmt": "%.0f",
+   "step": "1.f",
+   "suffix": " %"
+  },
+  {
+   "kind": "slider",
+   "label": "Límite de HS",
+   "id": "V_HsLimit",
+   "min": "0.f",
+   "max": "100.f",
+   "fmt": "%.0f",
+   "step": "1.f",
+   "suffix": " % (100=sin límite)"
+  },
+  {
+   "kind": "section",
+   "label": "HUMANIZAR / ANTI-AIM"
+  },
+  {
+   "kind": "toggle",
+   "label": "Girar al Morir",
+   "hint": "Giro anti-apuntado mientras estás muerto",
+   "id": "F_AntiAimDeath"
+  },
+  {
+   "kind": "toggle",
+   "label": "Girar al Recargar",
+   "hint": "Giro anti-apuntado mientras recargas",
+   "id": "F_AntiAimReload"
+  },
+  {
+   "kind": "toggle",
+   "label": "Temblor de Apuntado",
+   "hint": "Añade un temblor humanizante a las escrituras de apuntado",
+   "id": "F_AimJitter"
+  },
+  {
+   "kind": "slider",
+   "label": "Cantidad de Temblor",
+   "id": "V_AimJitterAmount",
+   "min": "0.f",
+   "max": "5.f",
+   "fmt": "%.1f",
+   "step": "0.1f",
+   "suffix": " px"
+  },
+  {
+   "kind": "toggle",
+   "label": "Anulación de Sensibilidad",
+   "hint": "Anula la sensibilidad del juego con un multiplicador",
+   "id": "F_SensiOverride"
+  },
+  {
+   "kind": "slider",
+   "label": "Multiplicador de Sensibilidad",
+   "id": "V_SensiMult",
+   "min": "0.1f",
+   "max": "3.f",
+   "fmt": "%.2fx",
+   "step": "0.05f",
+   "suffix": ""
+  },
+  {
+   "kind": "section",
+   "label": "MEJORAS DE ARMA"
+  },
+  {
+   "kind": "toggle",
+   "label": "Sin Retroceso",
+   "hint": null,
+   "id": "F_NoRecoil"
+  },
+  {
+   "kind": "toggle",
+   "label": "Disparo Rápido",
+   "hint": null,
+   "id": "F_RapidFire"
+  },
+  {
+   "kind": "toggle",
+   "label": "Cadencia Doble",
+   "hint": null,
+   "id": "F_DoubleFire"
+  },
+  {
+   "kind": "toggle",
+   "label": "Recarga Rápida",
+   "hint": null,
+   "id": "F_FastReload"
+  },
+  {
+   "kind": "slider",
+   "label": "Velocidad de Recarga",
+   "id": "V_FastReloadSpeed",
+   "min": "0.5f",
+   "max": "5.f",
+   "fmt": "%.1fx",
+   "step": "0.1f",
+   "suffix": ""
+  },
+  {
+   "kind": "toggle",
+   "label": "Munición Infinita",
+   "hint": null,
+   "id": "F_InfiniteAmmo"
+  },
+  {
+   "kind": "toggle",
+   "label": "Sin Recarga",
+   "hint": null,
+   "id": "F_NoReload"
+  },
+  {
+   "kind": "toggle",
+   "label": "Sin Retraso de Impacto",
+   "hint": null,
+   "id": "F_NoHitDelay"
+  },
+  {
+   "kind": "toggle",
+   "label": "Disparo en Ráfaga",
+   "hint": null,
+   "id": "F_BurstFire"
+  },
+  {
+   "kind": "slider",
+   "label": "Cantidad de Ráfaga",
+   "id": "V_BurstCount",
+   "min": "1.f",
+   "max": "10.f",
+   "fmt": "%.0f",
+   "step": "1.f",
+   "suffix": ""
+  },
+  {
+   "kind": "toggle",
+   "label": "Cambio Rápido de Arma",
+   "hint": null,
+   "id": "F_FastSwitch"
+  },
+  {
+   "kind": "gap",
+   "label": "Arreglo de Retraso de Francotirador",
+   "hint": "Auditoría: ningún módulo lo consume en esta versión. La familia de disparo rápido (Disparo Rápido, Ráfaga, Disparo Glitch, Sin Retraso de Impacto) funciona mediante FastFire.cpp."
+  },
+  {
+   "kind": "gap",
+   "label": "Zoom de Francotirador",
+   "hint": "Auditoría: ningún módulo lo consume; no existe código de SniperScope en este proyecto."
+  },
+  {
+   "kind": "toggle",
+   "label": "Disparo Sin Sonido",
+   "hint": null,
+   "id": "F_SilentFiring"
+  },
+  {
+   "kind": "toggle",
+   "label": "Disparo Glitch",
+   "hint": null,
+   "id": "F_GlitchFire"
+  },
+  {
+   "kind": "gap",
+   "label": "Encaje de Mira",
+   "hint": "Auditoría: ningún módulo lo consume en esta versión."
+  },
+  {
+   "kind": "toggle",
+   "label": "Sin Dispersión",
+   "hint": null,
+   "id": "F_NoSpread"
+  },
+  {
+   "kind": "gap",
+   "label": "Multiplicador de Daño",
+   "hint": "Auditoría: ningún módulo lo consume. El interruptor Más Daño (pestaña Brutal) es la función de daño activa."
+  },
+  {
+   "kind": "slider",
+   "label": "Tamaño del Cargador",
+   "id": "V_MagSize",
+   "min": "1.f",
+   "max": "10.f",
+   "fmt": "%.1fx",
+   "step": "0.1f",
+   "suffix": ""
+  },
+  {
+   "kind": "toggle",
+   "label": "AimKill Máx.",
+   "hint": null,
+   "id": "F_AimKillMax"
+  }
+ ],
+ "Exploits": [
+  {
+   "kind": "section",
+   "label": "MOVIMIENTO"
+  },
+  {
+   "kind": "toggle",
+   "label": "Velocidad",
+   "hint": null,
+   "id": "F_SpeedHack"
+  },
+  {
+   "kind": "slider",
+   "label": "Porcentaje de Velocidad",
+   "id": "V_SpeedPercent",
+   "min": "100.f",
+   "max": "400.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": "%"
+  },
+  {
+   "kind": "toggle",
+   "label": "Vuelo",
+   "hint": null,
+   "id": "F_Fly"
+  },
+  {
+   "kind": "toggle",
+   "label": "Sin Clip",
+   "hint": null,
+   "id": "F_NoClip"
+  },
+  {
+   "kind": "toggle",
+   "label": "Invisible",
+   "hint": null,
+   "id": "F_Invisible"
+  },
+  {
+   "kind": "toggle",
+   "label": "Antiinvisible",
+   "hint": null,
+   "id": "F_AntiInvisible"
+  },
+  {
+   "kind": "toggle",
+   "label": "Salto Atrás",
+   "hint": null,
+   "id": "F_BackJump"
+  },
+  {
+   "kind": "toggle",
+   "label": "Tela Parada",
+   "hint": null,
+   "id": "F_TelaParada"
+  },
+  {
+   "kind": "toggle",
+   "label": "Fantasma",
+   "hint": null,
+   "id": "F_Ghost"
+  },
+  {
+   "kind": "toggle",
+   "label": "Vuelo Rápido",
+   "hint": null,
+   "id": "F_RapidFly"
+  },
+  {
+   "kind": "toggle",
+   "label": "Velocidad Ligera",
+   "hint": null,
+   "id": "F_SpeedLite"
+  },
+  {
+   "kind": "toggle",
+   "label": "Subterráneo",
+   "hint": null,
+   "id": "F_Underground"
+  },
+  {
+   "kind": "toggle",
+   "label": "Cámara Libre",
+   "hint": "Mueve la cámara libremente hacia arriba",
+   "id": "F_UnderCam"
+  },
+  {
+   "kind": "toggle",
+   "label": "Teletransporte en Mapa",
+   "hint": null,
+   "id": "F_MapTeleport"
+  },
+  {
+   "kind": "toggle",
+   "label": "Marca de Teletransporte",
+   "hint": null,
+   "id": "F_TeleportMark"
+  },
+  {
+   "kind": "keycombo",
+   "label": "Tecla de Marca de Teletransporte",
+   "hint": null,
+   "id": "V_TeleportMarkBind"
+  },
+  {
+   "kind": "toggle",
+   "label": "Sin Recarga de Habilidades",
+   "hint": null,
+   "id": "F_NoSkillCd"
+  },
+  {
+   "kind": "slider",
+   "label": "Escala de Recarga",
+   "id": "V_NoSkillCdScale",
+   "min": "0.1f",
+   "max": "5.f",
+   "fmt": "%.1fx",
+   "step": "0.1f",
+   "suffix": ""
+  },
+  {
+   "kind": "section",
+   "label": "IMPULSO / INCLINACIÓN"
+  },
+  {
+   "kind": "toggle",
+   "label": "Impulso Tatsuya",
+   "hint": "Aumento de velocidad de impulso al esprintar",
+   "id": "F_TatsuyaBoost"
+  },
+  {
+   "kind": "slider",
+   "label": "Valor de Impulso",
+   "id": "V_TatsuyaBoost",
+   "min": "5.f",
+   "max": "40.f",
+   "fmt": "%.0f",
+   "step": "0.5f",
+   "suffix": ""
+  },
+  {
+   "kind": "toggle",
+   "label": "Inclinar Enemigo",
+   "hint": null,
+   "id": "F_TiltEnemy"
+  },
+  {
+   "kind": "toggle",
+   "label": "Inclinar Izquierda",
+   "hint": null,
+   "id": "F_TiltLeft"
+  },
+  {
+   "kind": "slider",
+   "label": "FOV de Inclinación",
+   "id": "V_TiltFov",
+   "min": "0.f",
+   "max": "75.f",
+   "fmt": "%.0f",
+   "step": "1.f",
+   "suffix": ""
+  },
+  {
+   "kind": "section",
+   "label": "VARIOS / BRUTAL"
+  },
+  {
+   "kind": "toggle",
+   "label": "Telemuerte",
+   "hint": "Mata por teletransporte al disparar usando Distancia de TeleKill",
+   "id": "F_TeleKill"
+  },
+  {
+   "kind": "toggle",
+   "label": "Remate de Derribados",
+   "hint": null,
+   "id": "F_DownKill"
+  },
+  {
+   "kind": "toggle",
+   "label": "Congelar Enemigo",
+   "hint": null,
+   "id": "F_Freeze"
+  },
+  {
+   "kind": "toggle",
+   "label": "Imán de Enemigos",
+   "hint": "Arrastra a los enemigos apuntados hacia tu mira",
+   "id": "F_Magnet"
+  },
+  {
+   "kind": "slider",
+   "label": "FOV del Imán",
+   "id": "V_MagnetFov",
+   "min": "20.f",
+   "max": "1200.f",
+   "fmt": "%.0f",
+   "step": "10.f",
+   "suffix": " px"
+  },
+  {
+   "kind": "slider",
+   "label": "Distancia del Imán",
+   "id": "V_MagnetDistance",
+   "min": "10.f",
+   "max": "300.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " m"
+  },
+  {
+   "kind": "slider",
+   "label": "Velocidad del Imán",
+   "id": "V_MagnetSpeed",
+   "min": "0.05f",
+   "max": "1.f",
+   "fmt": "%.2f",
+   "step": "0.01f",
+   "suffix": ""
+  },
+  {
+   "kind": "toggle",
+   "label": "Giro Automático",
+   "hint": null,
+   "id": "F_SpinBot"
+  },
+  {
+   "kind": "slider",
+   "label": "Velocidad de Giro",
+   "id": "V_SpinSpeed",
+   "min": "90.f",
+   "max": "1080.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " °/s"
+  },
+  {
+   "kind": "toggle",
+   "label": "Botiquín Rápido",
+   "hint": null,
+   "id": "F_FastMedkit"
+  },
+  {
+   "kind": "toggle",
+   "label": "Anti-Baneo",
+   "hint": null,
+   "id": "F_AntiBan"
+  },
+  {
+   "kind": "toggle",
+   "label": "Desbloquear FPS",
+   "hint": null,
+   "id": "F_Fps144"
+  },
+  {
+   "kind": "toggle",
+   "label": "Temporizador de Partida",
+   "hint": null,
+   "id": "F_GameTimer"
+  },
+  {
+   "kind": "slider",
+   "label": "Velocidad del Temporizador",
+   "id": "V_GameTimerSpeed",
+   "min": "0.25f",
+   "max": "5.0f",
+   "fmt": "%.2fx",
+   "step": "0.05f",
+   "suffix": ""
+  }
+ ],
+ "ESP": [
+  {
+   "kind": "section",
+   "label": "ESP DE JUGADORES"
+  },
+  {
+   "kind": "toggle",
+   "label": "ESP Maestro",
+   "hint": "Interruptor maestro para todas las superposiciones visuales",
+   "id": null
+  },
+  {
+   "kind": "toggle",
+   "label": "Caja",
+   "hint": null,
+   "id": "F_EspBox"
+  },
+  {
+   "kind": "toggle",
+   "label": "Caja Rellena",
+   "hint": null,
+   "id": "F_EspFill"
+  },
+  {
+   "kind": "toggle",
+   "label": "Esqueleto",
+   "hint": null,
+   "id": "F_EspSkeleton"
+  },
+  {
+   "kind": "toggle",
+   "label": "Líneas",
+   "hint": null,
+   "id": "F_EspLines"
+  },
+  {
+   "kind": "section",
+   "label": "SUPERPOSICIONES DE INFO"
+  },
+  {
+   "kind": "toggle",
+   "label": "Barra de Vida",
+   "hint": null,
+   "id": "F_EspHealth"
+  },
+  {
+   "kind": "toggle",
+   "label": "Texto de Vida",
+   "hint": null,
+   "id": "F_EspHealthText"
+  },
+  {
+   "kind": "toggle",
+   "label": "Nombre del Jugador",
+   "hint": null,
+   "id": "F_EspName"
+  },
+  {
+   "kind": "toggle",
+   "label": "Distancia",
+   "hint": null,
+   "id": "F_EspDistance"
+  },
+  {
+   "kind": "section",
+   "label": "ALCANCE DEL ESP"
+  },
+  {
+   "kind": "toggle",
+   "label": "Flechas Fuera de Pantalla",
+   "hint": null,
+   "id": "F_EspArrows"
+  },
+  {
+   "kind": "toggle",
+   "label": "Alcance Ilimitado",
+   "hint": "Ignora el límite de alcance del ESP y dibuja a todos los enemigos válidos del mapa",
+   "id": "F_EspUnlimitedRange"
+  },
+  {
+   "kind": "slider",
+   "label": "Alcance del ESP",
+   "id": "V_EspRange",
+   "min": "50.f",
+   "max": "500.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " m"
+  },
+  {
+   "kind": "section",
+   "label": "AUTO-REFRESCO DEL ESP"
+  },
+  {
+   "kind": "slider",
+   "label": "Auto-Refresco (s)",
+   "id": "V_EspAutoRefresh",
+   "min": "1.f",
+   "max": "3.f",
+   "fmt": "%.0f",
+   "step": "1.f",
+   "suffix": ""
+  },
+  {
+   "kind": "text",
+   "label": "Cuando el ESP no dibuja nada (matriz inválida, cero entidades o jugador local nulo) durante esta cantidad de segundos, la DLL vuelve a resolver toda la escena en lugar de dejar el ESP en blanco."
+  },
+  {
+   "kind": "text",
+   "label": "Actualizando ESP..."
+  },
+  {
+   "kind": "button",
+   "label": "ACTUALIZAR ESP AHORA",
+   "id": null
+  },
+  {
+   "kind": "section",
+   "label": "MANEJO DE INVISIBLES"
+  },
+  {
+   "kind": "toggle",
+   "label": "Quitar Invisibles del ESP",
+   "hint": "Oculta las entidades en modo invisible del ESP",
+   "id": "F_EspClearInvisible"
+  },
+  {
+   "kind": "toggle",
+   "label": "Modo Invisible en ESP",
+   "hint": "Muestra a los enemigos en modo invisible claramente con la etiqueta INVIS",
+   "id": "F_EspInvisibleMode"
+  },
+  {
+   "kind": "section",
+   "label": "ORIGEN E INFO DEL OBJETIVO"
+  },
+  {
+   "kind": "toggle",
+   "label": "ESP de Origen",
+   "hint": "Dibuja un marcador en el suelo en el origen (raíz) de cada enemigo",
+   "id": "F_EspOrigin"
+  },
+  {
+   "kind": "toggle",
+   "label": "Nombre del Arma",
+   "hint": null,
+   "id": "F_EspWeapon"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ícono del Arma",
+   "hint": null,
+   "id": "F_EspWeaponIcon"
+  },
+  {
+   "kind": "toggle",
+   "label": "Rango",
+   "hint": null,
+   "id": "F_EspRank"
+  },
+  {
+   "kind": "section",
+   "label": "APARIENCIA"
+  },
+  {
+   "kind": "toggle",
+   "label": "Chams",
+   "hint": null,
+   "id": "F_EspChams"
+  },
+  {
+   "kind": "toggle",
+   "label": "Modo RGB",
+   "hint": null,
+   "id": "F_EspRgb"
+  },
+  {
+   "kind": "toggle",
+   "label": "Mostrar a Sí Mismo",
+   "hint": null,
+   "id": "F_EspShowSelf"
+  },
+  {
+   "kind": "toggle",
+   "label": "Superposición de Temporizador",
+   "hint": null,
+   "id": "F_EspGameTimer"
+  },
+  {
+   "kind": "toggle",
+   "label": "Punto en la Cabeza",
+   "hint": null,
+   "id": "F_HeadDot"
+  },
+  {
+   "kind": "slider",
+   "label": "Tamaño del Punto",
+   "id": "V_EspHeadDotSize",
+   "min": "1.f",
+   "max": "10.f",
+   "fmt": "%.0f",
+   "step": "0.5f",
+   "suffix": " px"
+  },
+  {
+   "kind": "combo",
+   "label": "Origen de Línea",
+   "id": "V_EspLineOrigin",
+   "options": [
+    "Arriba",
+    "Abajo",
+    "Centro"
+   ],
+   "arr": "kEspLineOrigins"
+  },
+  {
+   "kind": "toggle",
+   "label": "Contador de Enemigos",
+   "hint": "Contador de enemigos/bajas en pantalla",
+   "id": "F_EnemyCounter"
+  },
+  {
+   "kind": "toggle",
+   "label": "Modo Streamer",
+   "hint": "Oculta la superposición de las capturas (afinidad de pantalla)",
+   "id": "F_StreamMode"
+  }
+ ],
+ "Brutal": [
+  {
+   "kind": "section",
+   "label": "SUITE DE BAJAS"
+  },
+  {
+   "kind": "toggle",
+   "label": "TeleKill 10m",
+   "hint": "Mata por teletransporte al enemigo más cercano dentro de la distancia indicada abajo",
+   "id": "F_TeleKill10m"
+  },
+  {
+   "kind": "slider",
+   "label": "Distancia de TeleKill",
+   "id": "V_TeleKillDistance",
+   "min": "0.5f",
+   "max": "50.f",
+   "fmt": "%.1f",
+   "step": "0.5f",
+   "suffix": " m"
+  },
+  {
+   "kind": "toggle",
+   "label": "Telemuerte",
+   "hint": "Mata por teletransporte al disparar usando Distancia de TeleKill",
+   "id": "F_TeleKill"
+  },
+  {
+   "kind": "toggle",
+   "label": "AimKill Seguro",
+   "hint": "Headshot silencioso seguro contra colisiones al disparar",
+   "id": "F_SafeAimKill"
+  },
+  {
+   "kind": "toggle",
+   "label": "AimKill Máx.",
+   "hint": "Flujo máximo de paquetes de aim-kill seguro",
+   "id": "F_AimKillMax"
+  },
+  {
+   "kind": "toggle",
+   "label": "Muerte en Picada",
+   "hint": "Sube bajo el suelo para conseguir un ángulo de muerte subterráneo",
+   "id": "F_DiveKill"
+  },
+  {
+   "kind": "toggle",
+   "label": "Muerte Voladora",
+   "hint": "Eleva a los enemigos cercanos por los aires",
+   "id": "F_FlyKill"
+  },
+  {
+   "kind": "toggle",
+   "label": "Muerte Imán",
+   "hint": "Congela a los enemigos en un radio a tu alrededor",
+   "id": "F_MagnetKill"
+  },
+  {
+   "kind": "slider",
+   "label": "Radio de Congelación",
+   "id": "V_FreezeRadius",
+   "min": "0.5f",
+   "max": "100.f",
+   "fmt": "%.1f",
+   "step": "0.5f",
+   "suffix": " m"
+  },
+  {
+   "kind": "toggle",
+   "label": "Invertir Jugador",
+   "hint": "Voltea a los enemigos boca abajo (nunca al jugador local)",
+   "id": "F_InvertPlayer"
+  },
+  {
+   "kind": "toggle",
+   "label": "Más Daño",
+   "hint": "Extiende la distancia de daño completo a 400 m",
+   "id": "F_MoreDamage"
+  },
+  {
+   "kind": "section",
+   "label": "SACUDIDA"
+  },
+  {
+   "kind": "toggle",
+   "label": "Muerte por Sacudida V1",
+   "hint": "Sacude las posiciones raíz de los enemigos cercanos",
+   "id": "F_ShakeKillV1"
+  },
+  {
+   "kind": "slider",
+   "label": "Intensidad de Sacudida V1",
+   "id": "V_ShakeV1Intensity",
+   "min": "0.1f",
+   "max": "10.f",
+   "fmt": "%.1f",
+   "step": "0.1f",
+   "suffix": ""
+  },
+  {
+   "kind": "toggle",
+   "label": "Muerte por Sacudida Máx.",
+   "hint": "Sacudida de alta amplitud en la posición de los enemigos",
+   "id": "F_ShakeKillMax"
+  },
+  {
+   "kind": "slider",
+   "label": "Intensidad Máxima de Sacudida",
+   "id": "V_ShakeMaxIntensity",
+   "min": "0.1f",
+   "max": "10.f",
+   "fmt": "%.1f",
+   "step": "0.1f",
+   "suffix": ""
+  },
+  {
+   "kind": "toggle",
+   "label": "Sacudir Enemigos",
+   "hint": "Sacude a los enemigos alrededor de la mira",
+   "id": "F_ShakeEnemy"
+  },
+  {
+   "kind": "slider",
+   "label": "Intensidad de Sacudida de Enemigos",
+   "id": "V_ShakeEnemyIntensity",
+   "min": "0.1f",
+   "max": "10.f",
+   "fmt": "%.1f",
+   "step": "0.1f",
+   "suffix": ""
+  },
+  {
+   "kind": "section",
+   "label": "ATRAER / IMÁN"
+  },
+  {
+   "kind": "toggle",
+   "label": "Imán Ligero",
+   "hint": "Atrae al enemigo más cercano a la mira mientras disparas",
+   "id": "F_MagnetLite"
+  },
+  {
+   "kind": "slider",
+   "label": "FOV del Imán Ligero",
+   "id": "V_MagnetLiteFov",
+   "min": "20.f",
+   "max": "1200.f",
+   "fmt": "%.0f",
+   "step": "10.f",
+   "suffix": " px"
+  },
+  {
+   "kind": "toggle",
+   "label": "Atraer Enemigo",
+   "hint": "Atrae al enemigo apuntado hacia tu mira mientras disparas",
+   "id": "F_PullEnemy"
+  },
+  {
+   "kind": "slider",
+   "label": "Distancia de Atracción",
+   "id": "V_PullDistance",
+   "min": "10.f",
+   "max": "600.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " m"
+  },
+  {
+   "kind": "slider",
+   "label": "FOV de Atracción",
+   "id": "V_PullFov",
+   "min": "20.f",
+   "max": "1200.f",
+   "fmt": "%.0f",
+   "step": "10.f",
+   "suffix": " px"
+  },
+  {
+   "kind": "toggle",
+   "label": "Atracción 360",
+   "hint": "Atrae a todos los enemigos cercanos hacia la mira",
+   "id": "F_Pull360"
+  },
+  {
+   "kind": "section",
+   "label": "PROPIO"
+  },
+  {
+   "kind": "toggle",
+   "label": "Girar Jugador",
+   "hint": "Gira tu propio personaje usando Velocidad de Giro",
+   "id": "F_SpinPlayer"
+  },
+  {
+   "kind": "slider",
+   "label": "Velocidad de Giro",
+   "id": "V_SpinSpeed",
+   "min": "90.f",
+   "max": "1080.f",
+   "fmt": "%.0f",
+   "step": "5.f",
+   "suffix": " °/s"
+  }
+ ],
+ "Red": [
+  {
+   "kind": "section",
+   "label": "EXPLOITS DE LAG"
+  },
+  {
+   "kind": "toggle",
+   "label": "Lag Falso",
+   "hint": null,
+   "id": "F_FakeLag"
+  },
+  {
+   "kind": "slider",
+   "label": "Retraso de Lag Falso",
+   "id": "V_FakeLagDelay",
+   "min": "50.f",
+   "max": "2000.f",
+   "fmt": "%.0f",
+   "step": "10.f",
+   "suffix": " ms"
+  },
+  {
+   "kind": "toggle",
+   "label": "Lag Fantasma",
+   "hint": null,
+   "id": "F_GhostLag"
+  },
+  {
+   "kind": "slider",
+   "label": "Retraso de Lag Fantasma",
+   "id": "V_GhostLagDelay",
+   "min": "50.f",
+   "max": "2000.f",
+   "fmt": "%.0f",
+   "step": "10.f",
+   "suffix": " ms"
+  },
+  {
+   "kind": "toggle",
+   "label": "Lag de Aimbot",
+   "hint": null,
+   "id": "F_AimbotLag"
+  },
+  {
+   "kind": "slider",
+   "label": "Retraso de Lag de Aimbot",
+   "id": "V_AimbotLagDelay",
+   "min": "50.f",
+   "max": "2000.f",
+   "fmt": "%.0f",
+   "step": "10.f",
+   "suffix": " ms"
+  },
+  {
+   "kind": "section",
+   "label": "RED DE TELETRANSPORTE"
+  },
+  {
+   "kind": "toggle",
+   "label": "Muro de Teletransporte",
+   "hint": null,
+   "id": "F_TeleportWall"
+  },
+  {
+   "kind": "toggle",
+   "label": "Arreglo de Lag de Teletransporte",
+   "hint": "Suprime los exploits de teletransporte basados en lag",
+   "id": "F_TeleportLagFix"
+  },
+  {
+   "kind": "toggle",
+   "label": "Romper Lag de Teletransporte",
+   "hint": null,
+   "id": "F_BreakTeleportLag"
+  },
+  {
+   "kind": "section",
+   "label": "CAPTURA DE RED (PASIVA)"
+  },
+  {
+   "kind": "button",
+   "label": "DETENER CAPTURA",
+   "id": null
+  },
+  {
+   "kind": "button",
+   "label": "INICIAR CAPTURA",
+   "id": null
+  },
+  {
+   "kind": "button",
+   "label": "ABRIR CARPETA DE REGISTROS",
+   "id": null
+  },
+  {
+   "kind": "section",
+   "label": "ESTADO ANTI-BANEO"
+  },
+  {
+   "kind": "section",
+   "label": "SESIÓN / RED"
+  },
+  {
+   "kind": "toggle",
+   "label": "Sonda de Unirse a Partida",
+   "hint": null,
+   "id": "F_JoinMatchProbe"
+  },
+  {
+   "kind": "gap",
+   "label": "Tecla de Sonda (enlace)",
+   "hint": "Auditoría: la sonda se ejecuta desde su interruptor; el campo de enlace no tiene consumidor premium (solo visualización legado del dock)."
+  },
+  {
+   "kind": "gap",
+   "label": "Exploit de Desconexión",
+   "hint": "Auditoría: ningún módulo lo consume en esta versión."
+  },
+  {
+   "kind": "gap",
+   "label": "Anti-Expulsión",
+   "hint": "Auditoría: ningún módulo lo consume en esta versión."
+  },
+  {
+   "kind": "gap",
+   "label": "Suplantación de Red",
+   "hint": "Auditoría: el campo se limita pero nunca se consume en esta versión."
+  },
+  {
+   "kind": "gap",
+   "label": "Retraso de Paquetes",
+   "hint": "Auditoría: el campo se limita pero nunca se consume en esta versión."
+  }
+ ],
+ "Teclas": [
+  {
+   "kind": "section",
+   "label": "ENLACES MANTENER-PARA-ACTIVAR"
+  },
+  {
+   "kind": "text",
+   "label": "Mantén la tecla enlazada para activar la función; al soltarla se restaura el estado anterior. Haz clic en una fila y luego pulsa una tecla (ESC = desvincular)."
+  },
+  {
+   "kind": "section",
+   "label": "FILAS DE TECLAS NATIVAS"
+  },
+  {
+   "kind": "text",
+   "label": "Estas teclas se consumen dentro de la DLL con su propia semántica:"
+  },
+  {
+   "kind": "keycombo",
+   "label": "Tecla de Furia",
+   "hint": "Mantén para activar Furia cuando Siempre Activo está apagado",
+   "id": "V_RageKey"
+  },
+  {
+   "kind": "keycombo",
+   "label": "Tecla de Disparo",
+   "hint": "Condición de disparo de Disparo Automático",
+   "id": "V_TriggerKey"
+  },
+  {
+   "kind": "keycombo",
+   "label": "Tecla de AimLock",
+   "hint": "Tecla para mantener AimLock",
+   "id": "V_AimLockKey"
+  },
+  {
+   "kind": "keycombo",
+   "label": "Tecla de Disparo Silencioso",
+   "hint": "Tecla manual de Disparo Silencioso",
+   "id": "V_SilentKey"
+  },
+  {
+   "kind": "keycombo",
+   "label": "Tecla de Asistencia de Apuntado",
+   "hint": "Tecla para mantener la asistencia",
+   "id": "V_AimAssistKey"
+  },
+  {
+   "kind": "keycombo",
+   "label": "Tecla de Marca de Teletransporte",
+   "hint": "",
+   "id": "V_TeleportMarkBind"
+  },
+  {
+   "kind": "gap",
+   "label": "Tecla de Sonda de Unión",
+   "hint": "Auditoría: sin consumidor premium (solo visualización legado del dock); la sonda se ejecuta desde su interruptor."
+  }
+ ],
+ "Cuenta": [
+  {
+   "kind": "section",
+   "label": "LICENCIA"
+  },
+  {
+   "kind": "info",
+   "label": "Usuario",
+   "value": "Propietario"
+  },
+  {
+   "kind": "info",
+   "label": "Titular de licencia",
+   "value": null
+  },
+  {
+   "kind": "info",
+   "label": "Vencimiento",
+   "value": "-Permanente"
+  },
+  {
+   "kind": "info",
+   "label": "AuthlyX",
+   "value": "AutenticadoSin conexión"
+  },
+  {
+   "kind": "info",
+   "label": "Enlace DLL",
+   "value": "ActivoNo conectado"
+  },
+  {
+   "kind": "section",
+   "label": "PANEL"
+  },
+  {
+   "kind": "info",
+   "label": "Mostrar / Ocultar",
+   "value": "INSERT"
+  },
+  {
+   "kind": "info",
+   "label": "Cerrar ventana",
+   "value": "Desactivado"
+  },
+  {
+   "kind": "section",
+   "label": "INYECCIÓN"
+  },
+  {
+   "kind": "info",
+   "label": "Emulador",
+   "value": "PID No inyectado"
+  },
+  {
+   "kind": "text",
+   "label": "Listo."
+  },
+  {
+   "kind": "button",
+   "label": "INYECTAR AHORA",
+   "id": null
+  },
+  {
+   "kind": "text",
+   "label": "Inyección bloqueada: activa «Telemetría de DLL Inyectada» en Ajustes."
+  },
+  {
+   "kind": "section",
+   "label": "EMERGENCIA"
+  },
+  {
+   "kind": "button",
+   "label": "REAPLICAR AJUSTES",
+   "id": null
+  },
+  {
+   "kind": "button",
+   "label": "RESTAURAR PÁNICO",
+   "id": null
+  }
+ ],
+ "Ajustes": [
+  {
+   "kind": "section",
+   "label": "INTERRUPTORES MAESTROS DE FUNCIÓN"
+  },
+  {
+   "kind": "text",
+   "label": "Cada subsistema riesgoso está apagado de forma predeterminada. Actívalo aquí para habilitar sus controles; mientras esté apagado, todos sus interruptores permanecen bloqueados y no se ejecuta ninguna acción."
+  },
+  {
+   "kind": "toggle",
+   "label": "ESP (superposiciones visuales)",
+   "hint": "Seguro: siempre activado. Dibuja ESP sin modificar el juego.",
+   "id": "cfg:esp"
+  },
+  {
+   "kind": "toggle",
+   "label": "Aimbot",
+   "hint": "Modos de apuntado y parámetros. Requiere inyectar la DLL.",
+   "id": "cfg:aimbot"
+  },
+  {
+   "kind": "toggle",
+   "label": "Disparo Silencioso",
+   "hint": "Redirección de balas (familia de apuntado silencioso).",
+   "id": "cfg:silent_aim"
+  },
+  {
+   "kind": "toggle",
+   "label": "Disparo Automático",
+   "hint": "Fuego automático cuando un enemigo está bajo la mira.",
+   "id": "cfg:triggerbot"
+  },
+  {
+   "kind": "toggle",
+   "label": "Modificaciones de Arma",
+   "hint": "Escrituras de estado de arma (retroceso, cadencia, munición).",
+   "id": "cfg:weapon_mutations"
+  },
+  {
+   "kind": "toggle",
+   "label": "Exploits de Movimiento / Brutal",
+   "hint": "Velocidad, vuelo, telemuerte, imán y otros cheats.",
+   "id": "cfg:exploits"
+  },
+  {
+   "kind": "toggle",
+   "label": "Exploits de Red",
+   "hint": "Lag falso / fantasma, teletransporte y sonda de partida (WinDivert).",
+   "id": "cfg:network_exploits"
+  },
+  {
+   "kind": "toggle",
+   "label": "Captura de Paquetes (pasiva)",
+   "hint": "Captura de metadatos de host mediante WinDivert SNIFF.",
+   "id": "cfg:packet_capture"
+  },
+  {
+   "kind": "toggle",
+   "label": "Telemetría de DLL Inyectada",
+   "hint": "Carga/inyección de NULL.dll en el proceso del juego.",
+   "id": "cfg:injected_dll_telemetry"
+  },
+  {
+   "kind": "toggle",
+   "label": "Excluir de Captura (WDA)",
+   "hint": "Aplica WDA_EXCLUDEFROMCAPTURE al overlay (opcional).",
+   "id": "cfg:capture_exclude"
+  },
+  {
+   "kind": "section",
+   "label": "OPCIONES DEL LAUNCHER"
+  },
+  {
+   "kind": "toggle",
+   "label": "Iniciar BlueStacks automáticamente",
+   "hint": null,
+   "id": "cfg:cfgAutoStartBs"
+  },
+  {
+   "kind": "toggle",
+   "label": "Iniciar Free Fire (ADB)",
+   "hint": null,
+   "id": "cfg:cfgLaunchGame"
+  },
+  {
+   "kind": "toggle",
+   "label": "Inyectar automáticamente al iniciar sesión",
+   "hint": "Requiere el interruptor maestro de telemetría de DLL inyectada",
+   "id": "cfg:cfgAutoInject"
+  },
+  {
+   "kind": "toggle",
+   "label": "Siempre encima",
+   "hint": null,
+   "id": "cfg:cfgTopMost"
+  },
+  {
+   "kind": "toggle",
+   "label": "Buscar actualizaciones automáticamente al iniciar",
+   "hint": "Consulta el manifiesto de GitHub al abrir el panel y descarga versiones nuevas en segundo plano",
+   "id": "cfg:cfgAutoUpdate"
+  },
+  {
+   "kind": "section",
+   "label": "CONFIGURACIÓN"
+  },
+  {
+   "kind": "button",
+   "label": "GUARDAR CONFIG",
+   "id": null
+  },
+  {
+   "kind": "button",
+   "label": "CARGAR CONFIG",
+   "id": null
+  },
+  {
+   "kind": "section",
+   "label": "ACTUALIZACIONES / DESCARGAS"
+  },
+  {
+   "kind": "info",
+   "label": "Versión local",
+   "value": "—"
+  },
+  {
+   "kind": "info",
+   "label": "Última versión",
+   "value": "—"
+  },
+  {
+   "kind": "button",
+   "label": "BUSCAR ACTUALIZACIONES",
+   "id": null
+  },
+  {
+   "kind": "button",
+   "label": "VER DESCARGAS / REGISTRO",
+   "id": null
+  }
+ ],
+ "Interfaz": [
+  {
+   "kind": "section",
+   "label": "INTERFAZ Y ANIMACIÓN"
+  },
+  {
+   "kind": "combo",
+   "label": "Color de acento",
+   "id": "k:Color de acento",
+   "options": [
+    "Azul eléctrico",
+    "Violeta",
+    "Esmeralda",
+    "Ámbar",
+    "Rosa"
+   ],
+   "arr": "kAccents"
+  },
+  {
+   "kind": "toggle",
+   "label": "Animaciones",
+   "hint": "Activa las animaciones de hover, interruptores, deslizamiento y cambio de pestaña",
+   "id": "cfg:cfgAnimEnabled"
+  },
+  {
+   "kind": "toggle",
+   "label": "Brillo ambiental",
+   "hint": "Brillo azul superior detrás del panel",
+   "id": "cfg:cfgShowGlow"
+  },
+  {
+   "kind": "toggle",
+   "label": "Cuadrícula de fondo",
+   "hint": "Líneas sutiles de cuadrícula en azul eléctrico",
+   "id": "cfg:cfgShowGrid"
+  },
+  {
+   "kind": "toggle",
+   "label": "Partículas ambientales",
+   "hint": "Partículas que flotan lentamente en el área principal",
+   "id": "cfg:cfgShowParticles"
+  },
+  {
+   "kind": "section",
+   "label": "OVERLAY / LAUNCHER"
+  },
+  {
+   "kind": "toggle",
+   "label": "Marca de agua",
+   "hint": "Dibuja la marca de agua del overlay en el juego",
+   "id": "F_Watermark"
+  },
+  {
+   "kind": "combo",
+   "label": "Posición de la marca de agua",
+   "id": "k:Posición de la marca de agua",
+   "options": [
+    "Arriba izquierda",
+    "Arriba derecha",
+    "Abajo izquierda",
+    "Abajo derecha"
+   ],
+   "arr": "kWmPos"
+  },
+  {
+   "kind": "toggle",
+   "label": "Ocultar en barra de tareas",
+   "hint": "Oculta el panel de la barra de tareas mientras juegas",
+   "id": "F_TaskbarHide"
+  },
+  {
+   "kind": "toggle",
+   "label": "HUD de teclas",
+   "hint": "Dibuja el HUD de teclas activas en el juego",
+   "id": "F_KeybindOverlay"
+  },
+  {
+   "kind": "combo",
+   "label": "Posición del HUD de teclas",
+   "id": "k:Posición del HUD de teclas",
+   "options": [
+    "Arriba izquierda",
+    "Arriba derecha",
+    "Abajo izquierda",
+    "Abajo derecha"
+   ],
+   "arr": "kKbPos"
+  },
+  {
+   "kind": "toggle",
+   "label": "Modo Streamer",
+   "hint": "Excluye el overlay de la captura de pantalla y oculta el HUD y la marca de agua",
+   "id": "F_StreamMode"
+  },
+  {
+   "kind": "toggle",
+   "label": "Inyectar automáticamente al iniciar sesión",
+   "hint": "Requiere el interruptor maestro de telemetría de DLL inyectada",
+   "id": "cfg:cfgAutoInject"
+  }
+ ]
+}

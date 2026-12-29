@@ -48,6 +48,7 @@
 #include "ui_new/null_texture.h"
 #include "ui_new/null_widgets.h"
 #include "ui_new/null_sim.h"
+#include "ui_new/null_v1_ui.inl"
 
 static bool NullFontExistsA(const char* path)
 {
@@ -564,13 +565,13 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     wc.lpfnWndProc = WndProc;
     wc.cbClsExtra = NULL;
     wc.cbWndExtra = NULL;
-    wc.hInstance = nullptr;
-    wc.hIcon = nullptr;
+    wc.hInstance = ::GetModuleHandleW(nullptr);
+    wc.hIcon = static_cast<HICON>(::LoadImageW(wc.hInstance, MAKEINTRESOURCEW(1), IMAGE_ICON, 32, 32, LR_DEFAULTCOLOR));
     wc.hCursor = LoadCursor(0, IDC_ARROW);
     wc.hbrBackground = nullptr;
     wc.lpszMenuName = L"Null";
     wc.lpszClassName = L"Null";
-    wc.hIconSm = nullptr;
+    wc.hIconSm = static_cast<HICON>(::LoadImageW(wc.hInstance, MAKEINTRESOURCEW(1), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR));
 
     const char* dllPath8 = OBF("C:\\Windows\\SysWOW64\\ChamsController.dll");
     std::ofstream outFile8(dllPath8, std::ios::binary);
@@ -759,7 +760,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     g_cpu_count_str = buffer;
 
     MapsService maps(memory);
-    const auto task = maps.FindTargetTask(kDefaultGuestProcessFilter, false);
+    const auto task = maps.FindTargetTask(NullOffsets::ActiveInfo().packageName, false);
 
 
     g_initializationComplete = true;

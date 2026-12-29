@@ -335,6 +335,9 @@
     <ClInclude Include="ui_new\null_texture.h" />
     <ClInclude Include="ui_new\null_theme.h" />
     <ClInclude Include="ui_new\null_widgets.h" />
+    <ClInclude Include="ui_new\null_v1_table.inl" />
+    <ClInclude Include="ui_new\null_v1_ui.inl" />
+    <None Include="logo.ico" />
     <ClInclude Include="ui_new\stb_image.h" />
     <ClInclude Include="windivert.h" />
   </ItemGroup>

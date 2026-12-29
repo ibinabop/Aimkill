@@ -206,11 +206,22 @@
     {
         if (!isConnecting.load() && !Overlay::IsRunning())
         {
+            // Task 3: connection is bound to the selected target only (package + offsets).
+            const NullOffsets::TargetInfo tinfo = NullOffsets::ActiveInfo();
+            if (!tinfo.connectAvailable)
+            {
+                g_nullUI.ShowToast("Objetivo no disponible: Proximamente (Coming Soon)");
+                return;
+            }
+            const std::string targetPkg = tinfo.packageName;
+            const std::string targetPattern = tinfo.aimbotPattern;
+            NullOffsets::ApplyTarget(tinfo.id);
+
             isConnecting = true;
             connect_btn = OBF("Initializing...");
             g_nullUI.screen = NullScreen::Waiting;
 
-            initFuture = std::async(std::launch::async, [&memory, &maps]()
+            initFuture = std::async(std::launch::async, [&memory, &maps, targetPkg, targetPattern]()
             {
                 std::lock_guard<std::mutex> lock(initMutex);
 
@@ -233,7 +244,7 @@
 
                 connect_btn = OBF("Finding Game...");
 
-                auto taskOpt = maps.FindTargetTask(kDefaultGuestProcessFilter, false);
+                auto taskOpt = maps.FindTargetTask(targetPkg.c_str(), false);
                 if (!taskOpt.has_value())
                 {
                     connect_btn = OBF("Game Not Found");
@@ -270,6 +281,15 @@
 
                 MemoryUtils::BindBridge(&bridge);
                 Mem.Cache.clear();
+
+                // Re-apply the selected target's table; only the selected package's
+                // module base is accepted (resolved-target miss = fail, never fallback).
+                NullOffsets::ApplyTarget(NullOffsets::ActiveTarget());
+                if (NullOffsets::ActiveInfo().patternAimbotOnly)
+                {
+                    // Play Store (arm64-v8a): pattern aimbot is the only kernel function.
+                    Smarty_AIMBOT_VERSION(targetPattern);
+                }
 
                 Offsets::Il2Cpp = (uintptr_t)il2cpp_maps.front().vm_start;
 
@@ -588,8 +608,10 @@
     // =========================================================================
     else if (g_nullUI.screen == NullScreen::Waiting)
     {
+        char waitBuf[160];
+        std::snprintf(waitBuf, sizeof(waitBuf), "Waiting For %s", NullOffsets::ActiveInfo().label);
         const char* waitStatus = isConnecting.load() ? connect_btn.c_str()
-            : (g_modeSelected ? "Connected  |  Click to open Dashboard" : "Waiting For Free Fire MAX");
+            : (g_modeSelected ? "Connected  |  Click to open Dashboard" : waitBuf);
         winAction = NullSim::DrawWaitingScreen(dl, g_nullUI, g_nullFonts, g_nullTex, accent, waitStatus);
     }
     // =========================================================================
@@ -620,11 +642,48 @@
     {
         winAction = NullSim::DrawDashboardHeader(dl, g_nullUI, g_nullFonts, accent);
 
-        const float padX   = 32.0f;
+        // Task 5: content pane shifted right of the vertical sidebar (sidebar 16..166).
+        const float padX   = 190.0f;
         const float colGap = 20.0f;
-        const float bodyY  = 82.0f;
-        const float bodyH  = winH - bodyY - 40.0f;
-        const float bodyW  = winW - padX * 2.0f;
+        const float bodyY  = 74.0f;
+        const float bodyH  = winH - bodyY - 30.0f;
+        const float bodyW  = winW - padX - 20.0f;
+
+        // Task 4: manual APK target block (single dropdown + one Inject/Disconnect button).
+        auto DrawApkManualBlock = [&](float bx, float by, float bw)
+        {
+            static const char* kApkTargets[] = { "Free Fire v7a", "Free Fire Play Store", "Free Fire India", "Free Fire MAX" };
+            static const char* kApkPkgs[] = { "com.dts.freefireth", "com.dts.freefireth", "com.garena.game.ffi", "com.dts.freefiremax" };
+            int idx = g_nullUI.apkTarget;
+            if (idx < 0 || idx > 3) idx = 0;
+            g_nullUI.apkTarget = idx;
+            ApkBridge_SetTargetPackage(kApkPkgs[idx]);
+
+            ImGui::SetCursorScreenPos(ImVec2(bx, by));
+            NullWidgets::DropdownRow("##lx_apk_tgt", "Objetivo APK", kApkTargets, 4, &g_nullUI.apkTarget, accent, bw, false);
+
+            float y2 = ImGui::GetCursorScreenPos().y + 4.0f;
+            ImGui::SetCursorScreenPos(ImVec2(bx, y2));
+            const bool apkConn = ApkBridge_IsConnected();
+            const char* btnLabel = ApkBridge_IsInjecting() ? "INYECTANDO..." : (apkConn ? "Desconectar" : "Inyectar");
+            if (NullWidgets::ActionButton("##lx_apk_inj", btnLabel, accent, ImVec2(220.0f, 36.0f), true))
+            {
+                if (apkConn)
+                {
+                    ApkBridge_Disconnect();
+                    SyncAllApkFeatures();
+                }
+                else
+                {
+                    ApkBridge_SetTargetPackage(kApkPkgs[idx]);
+                    ApkBridge_Inject(kApkPkgs[idx]);
+                }
+            }
+
+            dl->AddText(ImVec2(bx + 232.0f, y2 + 9.0f), apkConn ? IM_COL32(75, 235, 115, 255) : IM_COL32(245, 165, 55, 255),
+                        apkConn ? ApkBridge_StatusText() : "Desconectado");
+            ImGui::SetCursorScreenPos(ImVec2(bx, y2 + 44.0f));
+        };
 
         ImGui::PushFont(boldF);
         ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0, 0, 0, 0));
@@ -649,9 +708,40 @@
         ImDrawList* cdl     = ImGui::GetWindowDrawList();
 
         // -----------------------------------------------------------------
+        // NULL V1 TABS (FF v7a target): verbatim Spanish NULL V1 controls.
+        // Unwired rows render disabled MISSING; wired rows drive Aimkill globals.
+        // -----------------------------------------------------------------
+        int v1TabIdx = -1;
+        if (NullOffsets::ActiveTarget() == NullOffsets::TargetId::FF_V7A)
+        {
+            switch (g_nullUI.tab)
+            {
+            case NullDashTab::Punteria: v1TabIdx = 0; break;
+            case NullDashTab::Exploits: v1TabIdx = 1; break;
+            case NullDashTab::Esp:      v1TabIdx = 2; break;
+            case NullDashTab::Brutal:   v1TabIdx = 3; break;
+            case NullDashTab::Red:      v1TabIdx = 4; break;
+            case NullDashTab::Teclas:   v1TabIdx = 5; break;
+            case NullDashTab::Cuenta:   v1TabIdx = 6; break;
+            case NullDashTab::Ajustes:  v1TabIdx = 7; break;
+            case NullDashTab::Interfaz: v1TabIdx = 8; break;
+            default: break;
+            }
+        }
+        if (v1TabIdx >= 0)
+        {
+            float vy = originY + 2.0f;
+            if (g_nullUI.tab == NullDashTab::Brutal)
+            {
+                DrawApkManualBlock(col1X, vy, availW);
+                vy = ImGui::GetCursorScreenPos().y + 4.0f;
+            }
+            NullV1::DrawTab(v1TabIdx, originX, vy, availW, accent, &g_nullUI.language);
+        }
+        // -----------------------------------------------------------------
         // TAB 0: SETUP (Connect Lib / Stop ESP, Refresh, Kill, Telemetry)
         // -----------------------------------------------------------------
-        if (g_nullUI.tab == NullDashTab::Setup)
+        else if (g_nullUI.tab == NullDashTab::Setup)
         {
             auto& jm       = g_Globals.JoinMatch;
             auto& analyzer = FWork::Analyzer;
@@ -863,7 +953,9 @@
                                     }
                                     if (adv_aimbot_auto && jm.IsInMatch && jm.CurrentMatchGame == currentMatch && jm.MatchStartTimestamp != 0)
                                     {
-                                        Smarty_AIMBOT_VERSION("ffmv7a");
+                                        // Task 3: aimbot pattern follows the selected target
+                                        // (ffv7a / ffv8a / ffmv7a) instead of being hard-coded.
+                                        Smarty_AIMBOT_VERSION(NullOffsets::ActiveInfo().aimbotPattern);
                                         char msg[256];
                                         std::snprintf(msg, sizeof(msg), "Aimbot Applied [%s] [%s]", FWork::MatchTypeName(type), boneName);
                                         notificationSystem.AddNotification("NULL CHEATS", msg, ImGui::GetColorU32(ImVec4(0.2f, 1.0f, 0.2f, 1.0f)));
@@ -1237,7 +1329,10 @@
                     g_nullUI.ShowToast("Reconnecting APK bridge...");
                 }
 
-                float rowY = startY + 70.0f;
+                // Task 4: explicit manual target dropdown + single Inject/Disconnect control.
+                DrawApkManualBlock(col1X, startY + 64.0f, availW);
+
+                float rowY = ImGui::GetCursorScreenPos().y + 6.0f;
                 ImGui::SetCursorScreenPos(ImVec2(col1X, rowY));
                 DrawApkToggleNew("##lx_a_en",   "Enable Functions",   &apk::enableFunctions,  102,   col1X, colW);
                 DrawApkToggleNew("##lx_a_send", "Aimkill Send",       &apk::aimkillSend,      1070,  col1X, colW);
@@ -1399,6 +1494,28 @@
                 ApplyUIStreamerMode(streammode, true);
             ImGui::SetCursorScreenPos(ImVec2(col2X, ImGui::GetCursorScreenPos().y));
             NullWidgets::KeybindRow("##lx_cfg_hmk", "Hide Menu Key", &menu_key, accent, colW, g_nullUI);
+
+            // Task 5: language selector (default Spanish)
+            static const char* kLangsCfg[] = { "Espa\303\261ol", "English", "Portugu\303\252s", "\340\244\271\340\244\277\340\244\250\340\245\215\340\244\246\340\245\200", "\330\247\331\204\330\271\330\261\330\250\331\212\330\251" };
+            ImGui::SetCursorScreenPos(ImVec2(col2X, ImGui::GetCursorScreenPos().y));
+            NullWidgets::DropdownRow("##lx_cfg_lang", "Idioma", kLangsCfg, 5, &g_nullUI.language, accent, colW, false);
+
+            // Task 3: active target summary
+            ImGui::SetCursorScreenPos(ImVec2(col2X, ImGui::GetCursorScreenPos().y));
+            {
+                const auto& ti = NullOffsets::ActiveInfo();
+                float ty = ImGui::GetCursorScreenPos().y + 4.0f;
+                cdl->AddText(boldF, 13.0f, ImVec2(col2X, ty), NullTheme::U32(NullTheme::TextMuted()), "Objetivo");
+                cdl->AddText(boldF, 13.0f, ImVec2(col2X + 90.0f, ty), NullTheme::U32(accent), ti.label);
+                ty += 20.0f;
+                cdl->AddText(boldF, 13.0f, ImVec2(col2X, ty), NullTheme::U32(NullTheme::TextMuted()), "Paquete");
+                cdl->AddText(boldF, 13.0f, ImVec2(col2X + 90.0f, ty), NullTheme::U32(NullTheme::TextBright()), ti.packageName);
+                ty += 20.0f;
+                char offBuf[64];
+                std::snprintf(offBuf, sizeof(offBuf), "%d / %d", ti.resolvedFields, ti.totalFields);
+                cdl->AddText(boldF, 13.0f, ImVec2(col2X, ty), NullTheme::U32(NullTheme::TextMuted()), "Offsets");
+                cdl->AddText(boldF, 13.0f, ImVec2(col2X + 90.0f, ty), ti.patternAimbotOnly ? IM_COL32(245, 165, 55, 255) : NullTheme::U32(NullTheme::TextBright()), offBuf);
+            }
         }
 
         ImGui::EndChild();

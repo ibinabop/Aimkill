@@ -877,4 +877,169 @@ namespace NullWidgets
         ImVec2 vSz = f->CalcTextSizeA(13.0f, FLT_MAX, 0.0f, val);
         dl->AddText(f, 13.0f, ImVec2(pos.x + width - vSz.x, pos.y), valCol, val);
     }
+
+    static void DrawDisabledTag(ImDrawList* dl, const char* tag, ImVec2 pos, ImVec2 maxPos, float rightInset = 14.0f)
+    {
+        if (!tag || !tag[0]) return;
+        ImVec2 sz = ImGui::CalcTextSize(tag);
+        dl->AddText(ImVec2(maxPos.x - rightInset - sz.x, pos.y + ((maxPos.y - pos.y) - sz.y) * 0.5f),
+                    IM_COL32(190, 90, 90, 210), tag);
+    }
+
+    bool CheckRow(const char* id, const char* label, bool* value, const ImVec4& accent, float width,
+                  bool disabled, const char* disabledTag)
+    {
+        const float h = 38.0f;
+        ImVec2 pos = ImGui::GetCursorScreenPos();
+        ImVec2 maxPos(pos.x + width, pos.y + h);
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+
+        ImGui::SetCursorScreenPos(pos);
+        ImGui::InvisibleButton((std::string(id) + "_bg").c_str(), ImVec2(width, h));
+        const bool hovered = !disabled && ImGui::IsItemHovered();
+
+        const bool active = !disabled && *value;
+        dl->AddRectFilled(pos, maxPos, hovered ? NullTheme::U32(NullTheme::BgCardHover()) : NullTheme::U32(NullTheme::BgCard()), NullTheme::kPanelRounding);
+        dl->AddRect(pos, maxPos, active ? NullTheme::U32(accent, 0.92f)
+                                        : (hovered ? NullTheme::U32(NullTheme::BorderHover()) : NullTheme::U32(NullTheme::BorderDim())),
+                    NullTheme::kPanelRounding, 0, 1.0f);
+
+        dl->AddText(ImVec2(pos.x + 42.0f, pos.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
+                    disabled ? NullTheme::U32(NullTheme::TextSubtle())
+                             : (active ? NullTheme::U32(accent) : NullTheme::U32(NullTheme::TextBright())), label);
+        if (disabled) DrawDisabledTag(dl, disabledTag, pos, maxPos);
+
+        ImGui::SetCursorScreenPos(ImVec2(pos.x + 12.0f, pos.y + (h - 18.0f) * 0.5f));
+        bool changed = false;
+        if (disabled) ImGui::BeginDisabled();
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f, 2.0f));
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 4.0f);
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, NullTheme::U32(NullTheme::BgInput()));
+        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, NullTheme::U32(NullTheme::BgButtonHov()));
+        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, NullTheme::U32(NullTheme::BgButtonHov()));
+        ImGui::PushStyleColor(ImGuiCol_CheckMark, NullTheme::U32(accent));
+        ImGui::PushStyleColor(ImGuiCol_Border, NullTheme::U32(NullTheme::BorderHover()));
+        changed = ImGui::Checkbox((std::string("##") + id).c_str(), value);
+        ImGui::PopStyleColor(5);
+        ImGui::PopStyleVar(2);
+        if (disabled) ImGui::EndDisabled();
+
+        ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y + 6.0f));
+        return changed && !disabled;
+    }
+
+    static bool SliderRowImpl(const char* id, const char* label, bool isInt, float* fval, int* ival,
+                              float minV, float maxV, const ImVec4& accent, float width,
+                              const char* fmt, const char* suffix, bool disabled, const char* disabledTag)
+    {
+        const float h = 46.0f;
+        ImVec2 pos = ImGui::GetCursorScreenPos();
+        ImVec2 maxPos(pos.x + width, pos.y + h);
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+
+        dl->AddRectFilled(pos, maxPos, NullTheme::U32(NullTheme::BgCard()), NullTheme::kPanelRounding);
+        dl->AddRect(pos, maxPos, disabled ? NullTheme::U32(NullTheme::BorderDim()) : NullTheme::U32(NullTheme::BorderDim()),
+                    NullTheme::kPanelRounding, 0, 1.0f);
+
+        dl->AddText(ImVec2(pos.x + 14.0f, pos.y + 5.0f),
+                    disabled ? NullTheme::U32(NullTheme::TextSubtle()) : NullTheme::U32(NullTheme::TextBright()), label);
+
+        char valBuf[64];
+        if (isInt) std::snprintf(valBuf, sizeof(valBuf), fmt ? fmt : "%d", ival ? *ival : 0);
+        else       std::snprintf(valBuf, sizeof(valBuf), fmt ? fmt : "%.1f", fval ? *fval : 0.0f);
+        if (suffix && suffix[0]) {
+            const size_t n = strlen(valBuf);
+            strncat_s(valBuf, sizeof(valBuf), suffix, _TRUNCATE);
+            (void)n;
+        }
+        ImVec2 vSz = ImGui::CalcTextSize(valBuf);
+        dl->AddText(ImVec2(maxPos.x - 14.0f - vSz.x, pos.y + 5.0f),
+                    disabled ? NullTheme::U32(NullTheme::TextSubtle()) : NullTheme::U32(accent), valBuf);
+        if (disabled) DrawDisabledTag(dl, disabledTag, pos, maxPos, 14.0f + vSz.x + 10.0f);
+
+        ImGui::SetCursorScreenPos(ImVec2(pos.x + 12.0f, pos.y + 22.0f));
+        ImGui::SetNextItemWidth(width - 24.0f);
+        bool changed = false;
+        if (disabled) ImGui::BeginDisabled();
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(4.0f, 1.0f));
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 3.0f);
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(48, 46, 52, 255));
+        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(62, 60, 68, 255));
+        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(70, 68, 78, 255));
+        ImGui::PushStyleColor(ImGuiCol_SliderGrab, NullTheme::U32(accent));
+        ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, NullTheme::U32(accent, 1.0f));
+        const std::string sid = std::string("##") + id;
+        if (isInt) changed = ImGui::SliderInt(sid.c_str(), ival, static_cast<int>(minV), static_cast<int>(maxV), fmt ? fmt : "%d", ImGuiSliderFlags_AlwaysClamp);
+        else       changed = ImGui::SliderFloat(sid.c_str(), fval, minV, maxV, fmt ? fmt : "%.1f", ImGuiSliderFlags_AlwaysClamp);
+        ImGui::PopStyleColor(5);
+        ImGui::PopStyleVar(3);
+        if (disabled) ImGui::EndDisabled();
+
+        ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y + 6.0f));
+        return changed && !disabled;
+    }
+
+    bool SliderRowF(const char* id, const char* label, float* value, float minV, float maxV,
+                    const ImVec4& accent, float width, const char* fmt, const char* suffix,
+                    bool disabled, const char* disabledTag)
+    {
+        return SliderRowImpl(id, label, false, value, nullptr, minV, maxV, accent, width, fmt, suffix, disabled, disabledTag);
+    }
+
+    bool SliderRowI(const char* id, const char* label, int* value, int minV, int maxV,
+                    const ImVec4& accent, float width, const char* fmt, const char* suffix,
+                    bool disabled, const char* disabledTag)
+    {
+        return SliderRowImpl(id, label, true, nullptr, value, static_cast<float>(minV), static_cast<float>(maxV), accent, width, fmt, suffix, disabled, disabledTag);
+    }
+
+    bool DropdownRow(const char* id, const char* label, const char* const* options, int optionCount,
+                     int* currentIndex, const ImVec4& accent, float width, bool disabled)
+    {
+        const float h = 38.0f;
+        ImVec2 pos = ImGui::GetCursorScreenPos();
+        ImVec2 maxPos(pos.x + width, pos.y + h);
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+
+        dl->AddRectFilled(pos, maxPos, NullTheme::U32(NullTheme::BgCard()), NullTheme::kPanelRounding);
+        dl->AddRect(pos, maxPos, NullTheme::U32(NullTheme::BorderDim()), NullTheme::kPanelRounding, 0, 1.0f);
+        dl->AddText(ImVec2(pos.x + 14.0f, pos.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
+                    disabled ? NullTheme::U32(NullTheme::TextSubtle()) : NullTheme::U32(NullTheme::TextMuted()), label);
+
+        const char* cur = (optionCount > 0 && currentIndex && *currentIndex >= 0 && *currentIndex < optionCount)
+            ? options[*currentIndex] : "";
+        const float boxW = (std::min)(width * 0.60f, 260.0f);
+        const float boxX = maxPos.x - boxW - 8.0f;
+
+        ImGui::SetCursorScreenPos(ImVec2(boxX, pos.y + 5.0f));
+        ImGui::SetNextItemWidth(boxW);
+        bool changed = false;
+        if (disabled) ImGui::BeginDisabled();
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 5.0f));
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, NullTheme::kSmallRounding);
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, NullTheme::U32(NullTheme::BgInput()));
+        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, NullTheme::U32(NullTheme::BgButtonHov()));
+        ImGui::PushStyleColor(ImGuiCol_Text, NullTheme::U32(NullTheme::TextBright()));
+        ImGui::PushStyleColor(ImGuiCol_PopupBg, NullTheme::U32(NullTheme::BgCard()));
+        if (ImGui::BeginCombo((std::string("##") + id).c_str(), cur, ImGuiComboFlags_HeightLarge))
+        {
+            for (int i = 0; i < optionCount; ++i)
+            {
+                const bool sel = (i == *currentIndex);
+                if (ImGui::Selectable(options[i], sel))
+                {
+                    if (!sel) { *currentIndex = i; changed = true; }
+                }
+                if (sel) ImGui::SetItemDefaultFocus();
+            }
+            ImGui::EndCombo();
+        }
+        ImGui::PopStyleColor(4);
+        ImGui::PopStyleVar(2);
+        if (disabled) ImGui::EndDisabled();
+
+        ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y + 6.0f));
+        return changed && !disabled;
+    }
 }

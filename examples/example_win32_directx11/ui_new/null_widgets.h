@@ -72,4 +72,18 @@ namespace NullWidgets
 
     // Key-value telemetry card row
     void TelemetryLine(ImDrawList* dl, ImFont* font, const char* key, const char* val, ImU32 valCol, ImVec2 pos, float width);
+
+    // Task 5: real ImGui Checkbox / SliderFloat / SliderInt based rows (styled cards)
+    bool CheckRow(const char* id, const char* label, bool* value, const ImVec4& accent, float width,
+                  bool disabled = false, const char* disabledTag = nullptr);
+    bool SliderRowF(const char* id, const char* label, float* value, float minV, float maxV,
+                    const ImVec4& accent, float width, const char* fmt = "%.0f", const char* suffix = nullptr,
+                    bool disabled = false, const char* disabledTag = nullptr);
+    bool SliderRowI(const char* id, const char* label, int* value, int minV, int maxV,
+                    const ImVec4& accent, float width, const char* fmt = "%d", const char* suffix = nullptr,
+                    bool disabled = false, const char* disabledTag = nullptr);
+
+    // Task 3/4/5: ImGui::BeginCombo dropdown row. Returns true when selection changed.
+    bool DropdownRow(const char* id, const char* label, const char* const* options, int optionCount,
+                     int* currentIndex, const ImVec4& accent, float width, bool disabled = false);
 }
