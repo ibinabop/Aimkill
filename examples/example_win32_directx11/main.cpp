@@ -594,8 +594,10 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
     SetWindowLongA(hwnd, GWL_EXSTYLE, GetWindowLong(hwnd, GWL_EXSTYLE) | WS_EX_LAYERED);
 
-    // Subtle crisp dark drop shadow via DWM (sharp angular corners)
-    MARGINS margins = { 1, 1, 1, 1 };
+    // No DWM extended frame here: it paints a square 1px frame around the
+    // rectangular window, which pokes out of the rounded corners. The rounded
+    // window region + drawn accent curve provide the clean curved silhouette.
+    MARGINS margins = { 0, 0, 0, 0 };
     DwmExtendFrameIntoClientArea(hwnd, &margins);
 
     POINT mouse;

@@ -2,34 +2,21 @@
 // NULL backend state, threads, and lambdas are wired 1:1 with zero duplication.
 
 {
-    // Main dashboard gets a truly clipped curved outer window (SetWindowRgn round rect).
-    // Login / waiting / mode-select screens keep the original sharp angular frame.
+    // Whole UI uses sharp square edges: no rounded window region, no DWM rounded
+    // corners and no rectangular DWM frame poking out around the window.
     {
-        static bool s_lastRoundMain = false;
-        static bool s_roundInit = false;
-        const bool roundMain = (g_nullUI.screen == NullScreen::Dashboard);
-        if (!s_roundInit || s_lastRoundMain != roundMain)
+        static bool s_sharpInit = false;
+        if (!s_sharpInit)
         {
-            s_roundInit = true;
-            s_lastRoundMain = roundMain;
-            if (roundMain)
-            {
-                RECT rc{};
-                ::GetWindowRect(hwnd, &rc);
-                const int w = rc.right - rc.left;
-                const int h = rc.bottom - rc.top;
-                const int d = static_cast<int>(NullTheme::kMainRounding * 2.0f);
-                HRGN rgn = ::CreateRoundRectRgn(0, 0, w + 1, h + 1, d, d);
-                ::SetWindowRgn(hwnd, rgn, TRUE);
-                int pref = 2; // DWMWCP_ROUND (Win11 shadow/nice corners where supported)
-                ::DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, &pref, sizeof(pref));
-            }
-            else
-            {
-                ::SetWindowRgn(hwnd, nullptr, TRUE);
-                int pref = 1; // DWMWCP_DONOTROUND
-                ::DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, &pref, sizeof(pref));
-            }
+            s_sharpInit = true;
+            ::SetWindowRgn(hwnd, nullptr, TRUE);
+            int pref = 1; // DWMWCP_DONOTROUND
+            ::DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, &pref, sizeof(pref));
+            const int dwmNcPolicy = 2;   // DWMWA_NCRENDERING_POLICY
+            const int dwmNcDisabled = 1; // DWMNCRP_DISABLED
+            ::DwmSetWindowAttribute(hwnd, dwmNcPolicy, &dwmNcDisabled, sizeof(dwmNcDisabled));
+            const DWORD dwmBorderNone = 0xFFFFFFFEu; // DWMWA_COLOR_NONE
+            ::DwmSetWindowAttribute(hwnd, 34, &dwmBorderNone, sizeof(dwmBorderNone));
         }
     }
 
@@ -181,7 +168,7 @@
     style->WindowBorderSize  = 0.0f;
     style->WindowRounding    = 0.0f;
     style->ScrollbarSize     = 5.0f;
-    style->ScrollbarRounding = 4.0f;
+    style->ScrollbarRounding = 0.0f;
 
     // Crimson UI accent; enabled rows get their own small green highlight + click burst.
     const ImVec4 accent = c::accent;
@@ -383,7 +370,7 @@
             ImGui::PushStyleColor(ImGuiCol_Text, NullTheme::TextBright());
             ImGui::PushStyleColor(ImGuiCol_TextDisabled, NullTheme::TextMuted());
             ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12.0f, 10.0f));
-            ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 1.0f);
+            ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
 
             ImGui::SetCursorScreenPos(ImVec2(formX, 212.0f));
             ImGui::SetNextItemWidth(formW);
@@ -435,8 +422,8 @@
                 }
                 ImVec2 bMin(formX, rowY);
                 ImVec2 bMax(formX + boxSz, rowY + boxSz);
-                dl->AddRectFilled(bMin, bMax, g_nullUI.autoSave ? NullTheme::U32(accent) : NullTheme::U32(NullTheme::BgInput()), 2.0f);
-                dl->AddRect(bMin, bMax, (g_nullUI.autoSave || asHov) ? NullTheme::U32(accent) : IM_COL32(72, 72, 82, 220), 2.0f, 0, 1.0f);
+                dl->AddRectFilled(bMin, bMax, g_nullUI.autoSave ? NullTheme::U32(accent) : NullTheme::U32(NullTheme::BgInput()), 0.0f);
+                dl->AddRect(bMin, bMax, (g_nullUI.autoSave || asHov) ? NullTheme::U32(accent) : IM_COL32(72, 72, 82, 220), 0.0f, 0, 1.0f);
                 if (g_nullUI.autoSave)
                 {
                     dl->AddLine(ImVec2(bMin.x + 3.0f, bMin.y + 7.0f), ImVec2(bMin.x + 6.0f, bMin.y + 10.5f), IM_COL32(255, 255, 255, 255), 1.8f);
@@ -524,7 +511,7 @@
             ImGui::PushStyleColor(ImGuiCol_Text, NullTheme::TextBright());
             ImGui::PushStyleColor(ImGuiCol_TextDisabled, NullTheme::TextMuted());
             ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12.0f, 10.0f));
-            ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 1.0f);
+            ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
 
             ImGui::SetCursorScreenPos(ImVec2(formX, 184.0f));
             ImGui::SetNextItemWidth(formW);
@@ -740,7 +727,7 @@
         ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, accent);
         ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, NullTheme::kSmallRounding);
         ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, NullTheme::kControlRounding);
-        ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarRounding, 4.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarRounding, 0.0f);
         ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, NullTheme::kPanelRounding);
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, connectedNow ? (0.12f + 0.88f * g_nullUI.tabReveal) : 1.0f);
 
@@ -785,11 +772,11 @@
             const float cardY = originY + 92.0f;
             ImVec2 cMin(cardX, cardY), cMax(cardX + cardW, cardY + 190.0f);
             cdl->AddRect(ImVec2(cMin.x - 3.0f, cMin.y - 3.0f), ImVec2(cMax.x + 3.0f, cMax.y + 3.0f),
-                         NullTheme::WithAlpha(accent, 0.12f), 19.0f, 0, 5.0f);
-            cdl->AddRectFilled(cMin, cMax, IM_COL32(13, 32, 25, 178), 16.0f);
+                         NullTheme::WithAlpha(accent, 0.12f), 0.0f, 0, 5.0f);
+            cdl->AddRectFilled(cMin, cMax, IM_COL32(13, 32, 25, 178), 0.0f);
             cdl->AddRectFilledMultiColor(ImVec2(cMin.x + 12.0f, cMin.y + 1.0f), ImVec2(cMax.x - 12.0f, cMin.y + 30.0f),
                 IM_COL32(220, 255, 235, 14), IM_COL32(220, 255, 235, 14), IM_COL32(220, 255, 235, 0), IM_COL32(220, 255, 235, 0));
-            cdl->AddRect(cMin, cMax, IM_COL32(185, 255, 222, 44), 16.0f, 0, 1.0f);
+            cdl->AddRect(cMin, cMax, IM_COL32(185, 255, 222, 44), 0.0f, 0, 1.0f);
             cdl->AddText(boldF, 13.0f, ImVec2(cardX + 22.0f, cardY + 20.0f), NullTheme::WithAlpha(accent, 0.92f), "CONNECT LIB");
 
             ImGui::SetCursorScreenPos(ImVec2(cardX + 22.0f, cardY + 48.0f));
@@ -1710,8 +1697,8 @@
             ImGui::InvisibleButton("##lx_prof_accent", ImVec2(22.0f, 22.0f));
             if (ImGui::IsItemClicked())
                 ImGui::OpenPopup("##lx_prof_accent_pop");
-            cdl->AddRectFilled(cpMin, cpMax, NullTheme::U32(accent), 4.0f);
-            cdl->AddRect(cpMin, cpMax, IM_COL32(255, 255, 255, 210), 4.0f, 0, 1.0f);
+            cdl->AddRectFilled(cpMin, cpMax, NullTheme::U32(accent), 0.0f);
+            cdl->AddRect(cpMin, cpMax, IM_COL32(255, 255, 255, 210), 0.0f, 0, 1.0f);
             if (ImGui::BeginPopup("##lx_prof_accent_pop"))
             {
                 ImGui::ColorPicker4("##lx_accent_cp", &c::accent.x, ImGuiColorEditFlags_NoSidePreview | ImGuiColorEditFlags_NoAlpha);
@@ -1845,7 +1832,7 @@
             const ImVec2 disp = ImGui::GetIO().DisplaySize;
             ImGui::SetNextWindowPos(ImVec2(disp.x * 0.5f, disp.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
             ImGui::SetNextWindowSize(ImVec2(420.0f, 0.0f), ImGuiCond_Always);
-            ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 10.0f);
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(20.0f, 18.0f));
             ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(9, 22, 17, 250));
             ImGui::PushStyleColor(ImGuiCol_Border, NullTheme::U32(accent, 0.65f));

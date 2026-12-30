@@ -588,11 +588,11 @@ namespace NullSim
 
         // Glass sidebar card with soft green glow.
         dl->AddRect(ImVec2(kSidebarX - 2.5f, kSidebarY - 2.5f), ImVec2(kSidebarX + kSidebarW + 2.5f, kSidebarY + sbH + 2.5f),
-                    NullTheme::WithAlpha(accent, 0.11f), 19.0f, 0, 4.0f);
-        dl->AddRectFilled(ImVec2(kSidebarX, kSidebarY), ImVec2(kSidebarX + kSidebarW, kSidebarY + sbH), IM_COL32(10, 24, 19, 198), 16.0f);
+                    NullTheme::WithAlpha(accent, 0.11f), 0.0f, 0, 4.0f);
+        dl->AddRectFilled(ImVec2(kSidebarX, kSidebarY), ImVec2(kSidebarX + kSidebarW, kSidebarY + sbH), IM_COL32(10, 24, 19, 198), 0.0f);
         dl->AddRectFilledMultiColor(ImVec2(kSidebarX + 12.0f, kSidebarY + 1.0f), ImVec2(kSidebarX + kSidebarW - 12.0f, kSidebarY + 28.0f),
             IM_COL32(210, 255, 232, 12), IM_COL32(210, 255, 232, 12), IM_COL32(210, 255, 232, 0), IM_COL32(210, 255, 232, 0));
-        dl->AddRect(ImVec2(kSidebarX, kSidebarY), ImVec2(kSidebarX + kSidebarW, kSidebarY + sbH), IM_COL32(185, 255, 222, 40), 16.0f, 0, 1.0f);
+        dl->AddRect(ImVec2(kSidebarX, kSidebarY), ImVec2(kSidebarX + kSidebarW, kSidebarY + sbH), IM_COL32(185, 255, 222, 40), 0.0f, 0, 1.0f);
 
         // Sliding green gradient tab pill.
         const PlacedItem* activeItem = nullptr;
@@ -612,14 +612,14 @@ namespace NullSim
             const float pa = reveal;
             ImVec2 pMin(itemX, s_pillY), pMax(itemX + itemW, s_pillY + itemH);
             dl->AddRect(ImVec2(pMin.x - 1.5f, pMin.y - 1.5f), ImVec2(pMax.x + 1.5f, pMax.y + 1.5f),
-                        NullTheme::WithAlpha(accent, 0.15f * pa), 13.0f, 0, 3.0f);
-            dl->AddRectFilled(pMin, pMax, NullTheme::WithAlpha(accent, 0.15f * pa), 10.0f);
+                        NullTheme::WithAlpha(accent, 0.15f * pa), 0.0f, 0, 3.0f);
+            dl->AddRectFilled(pMin, pMax, NullTheme::WithAlpha(accent, 0.15f * pa), 0.0f);
             dl->AddRectFilledMultiColor(ImVec2(pMin.x + 8.0f, pMin.y + 1.0f), ImVec2(pMax.x - 8.0f, pMax.y - 1.0f),
                 NullTheme::WithAlpha(accent, 0.34f * pa), NullTheme::WithAlpha(accent, 0.04f * pa),
                 NullTheme::WithAlpha(accent, 0.04f * pa), NullTheme::WithAlpha(accent, 0.34f * pa));
-            dl->AddRect(pMin, pMax, NullTheme::WithAlpha(accent, 0.80f * pa), 10.0f, 0, 1.0f);
+            dl->AddRect(pMin, pMax, NullTheme::WithAlpha(accent, 0.80f * pa), 0.0f, 0, 1.0f);
             dl->AddRectFilled(ImVec2(pMin.x + 4.0f, pMin.y + 8.0f), ImVec2(pMin.x + 6.5f, pMax.y - 8.0f),
-                              NullTheme::WithAlpha(accent, 0.95f * pa), 1.25f);
+                              NullTheme::WithAlpha(accent, 0.95f * pa), 0.0f);
         }
 
         ImFont* boldF = fonts.bold ? fonts.bold : ImGui::GetFont();
@@ -662,7 +662,7 @@ namespace NullSim
                         IM_COL32(255, 255, 255, 0), IM_COL32(210, 255, 232, 24));
                     dl->PopClipRect();
                 }
-                dl->AddRectFilled(ImVec2(itemX, y), ImVec2(itemX + itemW, y + itemH), NullTheme::WithAlpha(accent, 0.05f), 10.0f);
+                dl->AddRectFilled(ImVec2(itemX, y), ImVec2(itemX + itemW, y + itemH), NullTheme::WithAlpha(accent, 0.05f), 0.0f);
             }
 
             const char* lbl = LangPick(state, itp->es, itp->en, itp->pt, itp->hi, itp->ar);

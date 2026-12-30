@@ -19,8 +19,8 @@
 
 namespace NullUpdate
 {
-    inline constexpr const char* kAppVersion = "0.16";
-    inline constexpr int kAppMinor = 16;
+    inline constexpr const char* kAppVersion = "0.17";
+    inline constexpr int kAppMinor = 17;
     inline constexpr const char* kUpdateLink = "https://discord.gg/N7wDG3p3g";
     inline constexpr const char* kDefaultUrl = "https://api.github.com/repos/ibinabop/Aimkill/commits?per_page=1";
 
