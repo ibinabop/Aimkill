@@ -65,6 +65,7 @@ std::string MemoryLogs;
 AimMemory Aim;
 SmartyMemory Memory;
 AdvanceMemory Advance;
+#include "src/external_aob.hpp"
 
 using namespace KeyAuth;
 

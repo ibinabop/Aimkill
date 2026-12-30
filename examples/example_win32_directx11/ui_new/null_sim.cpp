@@ -488,11 +488,13 @@ namespace NullSim
             { NullDashTab::Aim, "AIM", "AIM", "AIM", "AIM", "AIM" },
             { NullDashTab::EspConnect, "ESP", "ESP", "ESP", "ESP", "ESP" },
             { NullDashTab::BrutalAim, "Brutal Aim", "Brutal Aim", "Brutal Aim", "Brutal Aim", "Brutal Aim" },
+            { NullDashTab::ExtAob, "AOB Externo", "External AOB", "AOB Externo", "AOB Externo", "AOB Externo" },
         };
         // Persistent external items shown after connecting (next to the version tabs).
         static const SideItem kExternal[] = {
             { NullDashTab::Aim, "AIM", "AIM", "AIM", "AIM", "AIM" },
             { NullDashTab::BrutalAim, "Brutal Aim", "Brutal Aim", "Brutal Aim", "Brutal Aim", "Brutal Aim" },
+            { NullDashTab::ExtAob, "AOB Externo", "External AOB", "AOB Externo", "AOB Externo", "AOB Externo" },
         };
         // NULL V1 version tabs (FF v7a after connect).
         static const SideItem kV1Main[] = {
@@ -533,13 +535,13 @@ namespace NullSim
         int groupCount = 0;
         if (!connected)
         {
-            groups[0] = { 3, kPre, 3 };
+            groups[0] = { 3, kPre, 4 };
             groupCount = 1;
         }
         else if (NullOffsets::ActiveTarget() == NullOffsets::TargetId::FF_V7A)
         {
             groups[0] = { 0, kV1Main, 5 };
-            groups[1] = { 1, kExternal, 2 };
+            groups[1] = { 1, kExternal, 3 };
             groups[2] = { 2, kV1System, 4 };
             groupCount = 3;
         }
@@ -547,7 +549,7 @@ namespace NullSim
         {
             const bool limited = NullOffsets::ActiveInfo().patternAimbotOnly;
             groups[0] = { 3, limited ? kAkLimited : kAkGeneral, limited ? 2 : 5 };
-            groups[1] = { 1, kExternal, 2 };
+            groups[1] = { 1, kExternal, 3 };
             groupCount = 2;
         }
 

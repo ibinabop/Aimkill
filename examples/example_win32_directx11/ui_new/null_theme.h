@@ -92,7 +92,9 @@ enum class NullDashTab
     Combat,
     Vision,
     Gear,
-    Apk
+    Apk,
+    // External pre-Connect-Lib AOB codes tab (process memory, no bridge needed).
+    ExtAob
 };
 
 struct NullRainDrop

@@ -660,7 +660,7 @@
         };
         auto IsExtTab = [](NullDashTab t)
         {
-            return t == NullDashTab::Aim || t == NullDashTab::BrutalAim;
+            return t == NullDashTab::Aim || t == NullDashTab::BrutalAim || t == NullDashTab::ExtAob;
         };
         if (!connectedNow)
         {
@@ -807,6 +807,56 @@
 
             ImGui::SetCursorScreenPos(ImVec2(originX, cardY + 230.0f));
             ImGui::Dummy(ImVec2(1.0f, 1.0f));
+        }
+        // -----------------------------------------------------------------
+        // AOB EXTERNO TAB (pre-Connect-Lib): user-supplied OB56 v7a / Play Store v8a
+        // AOB patterns applied directly to the emulator process memory.
+        // -----------------------------------------------------------------
+        else if (g_nullUI.tab == NullDashTab::ExtAob)
+        {
+            static int s_extTarget = 0;
+            static const char* kExtTargets[] = { "Free Fire v7a (OB56)", "Free Fire Play Store (v8a)" };
+            NullWidgets::SectionHeader(cdl, boldF, "AOB Externo (OB56)", "", ImVec2(col1X, originY + 4.0f), accent);
+            ImGui::SetCursorScreenPos(ImVec2(col1X, originY + 34.0f));
+            NullWidgets::DropdownRow("##lx_ext_target", "Objetivo AOB", kExtTargets, 2, &s_extTarget, accent, colW, false);
+
+            int idxs[64];
+            int n = 0;
+            for (int ei = 0; ei < ExtAob::kEntryCount && n < 64; ++ei)
+                if (ExtAob::kEntries[ei].target == s_extTarget) idxs[n++] = ei;
+            const int half = (n + 1) / 2;
+            const float baseY = ImGui::GetCursorScreenPos().y;
+            for (int k = 0; k < n; ++k)
+            {
+                const int ei = idxs[k];
+                const ExtAob::Entry& ee = ExtAob::kEntries[ei];
+                const float cx = (k < half) ? col1X : col2X;
+                const float cy = baseY + (k < half ? k : k - half) * 38.0f;
+                ImGui::SetCursorScreenPos(ImVec2(cx, cy));
+                bool on = ExtAob::g_state[ei].on.load();
+                if (NullWidgets::CheckRow(ee.id, ee.name, &on, accent, colW, false, nullptr))
+                {
+                    if (on)
+                    {
+                        ExtAob::g_state[ei].on = true;
+                        ExtAob::RequestRun(ei);
+                    }
+                    else
+                    {
+                        ExtAob::g_state[ei].on = false;
+                    }
+                }
+            }
+            float infoY = baseY + half * 38.0f + 10.0f;
+            if (s_extTarget == 1)
+            {
+                cdl->AddText(ImVec2(col1X + 4.0f, infoY), NullTheme::U32(NullTheme::TextMuted()), "HEAD 0x6CC   HIPS 0x6C4");
+                infoY += 22.0f;
+            }
+            const std::string emsg = ExtAob::GetMsg();
+            if (!emsg.empty())
+                cdl->AddText(ImVec2(col1X + 4.0f, infoY), NullTheme::U32(accent), emsg.c_str());
+            ImGui::SetCursorScreenPos(ImVec2(col1X, infoY + 24.0f));
         }
         // -----------------------------------------------------------------
         // AIM TAB (external, no Connect Lib / ADB): AOB process-memory aimbot
