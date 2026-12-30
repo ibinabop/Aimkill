@@ -11,9 +11,9 @@ namespace NullTheme
     constexpr int   kWinHeight      = 540;
     constexpr float kSplitLeftRatio = 0.59f; // Login left storm panel width ratio
     constexpr float kWindowRounding = 0.0f;  // Sharp angular aesthetic (login)
-    constexpr float kMainRounding   = 22.0f; // Main dashboard window corner radius
-    constexpr float kPanelRounding  = 12.0f; // Main dashboard cards / rows / sliders
-    constexpr float kControlRounding = 10.0f; // Main dashboard tabs / buttons / subtabs
+    constexpr float kMainRounding   = 28.0f; // Main dashboard window corner radius (rounder)
+    constexpr float kPanelRounding  = 16.0f; // Main dashboard cards / rows / sliders
+    constexpr float kControlRounding = 12.0f; // Main dashboard tabs / buttons / subtabs
     constexpr float kSmallRounding  = 6.0f;  // Badges / swatches / inputs / scrollbar
 
     constexpr const char* kBrandText   = "NULL CHEATS";

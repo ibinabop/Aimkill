@@ -9,6 +9,7 @@
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 namespace NullWidgets
 {
@@ -22,6 +23,54 @@ namespace NullWidgets
         else g_enabledRows.erase(id);
     }
     bool AnyEnabledItem() { return !g_enabledRows.empty(); }
+
+    // Fixed colors: enabled rows/check boxes are green regardless of the crimson UI accent.
+    static const ImU32 kOnGreenFill = IM_COL32(43, 214, 123, 255);
+    static const ImU32 kOnGreenSoft = IM_COL32(43, 214, 123, 26);
+    static const ImU32 kOnGreenRim  = IM_COL32(74, 222, 128, 120);
+    static const ImVec4 kSliderRed  = ImVec4(0.863f, 0.078f, 0.235f, 1.0f);
+    static constexpr float kRowRound = 9.0f;
+
+    // Tiny particle burst at the check box when a function is switched ON.
+    struct ClickBurst { ImVec2 p; ImVec2 v; float life; float maxLife; float size; };
+    static std::vector<ClickBurst> g_bursts;
+    static unsigned g_burstSeed = 0x1234567u;
+    static void SpawnClickBurst(float x, float y)
+    {
+        if (g_bursts.size() > 180) return;
+        for (int i = 0; i < 10; ++i)
+        {
+            g_burstSeed = g_burstSeed * 1664525u + 1013904223u;
+            const float ang = (static_cast<float>(i) / 10.0f) * 6.28318f + ((g_burstSeed >> 8) & 1023u) / 1023.0f * 0.5f;
+            g_burstSeed = g_burstSeed * 1664525u + 1013904223u;
+            const float sp = 26.0f + ((g_burstSeed >> 8) & 255u) / 255.0f * 46.0f;
+            g_burstSeed = g_burstSeed * 1664525u + 1013904223u;
+            const float life = 0.26f + ((g_burstSeed >> 8) & 255u) / 255.0f * 0.20f;
+            ClickBurst b;
+            b.p = ImVec2(x, y);
+            b.v = ImVec2(std::cos(ang) * sp, std::sin(ang) * sp);
+            b.life = life; b.maxLife = life;
+            b.size = 1.2f + ((g_burstSeed >> 16) & 255u) / 255.0f * 1.3f;
+            g_bursts.push_back(b);
+        }
+    }
+    void DrawClickBursts(ImDrawList* dl)
+    {
+        if (!dl) return;
+        const float dt = (std::min)(0.05f, ImGui::GetIO().DeltaTime);
+        for (size_t i = 0; i < g_bursts.size(); )
+        {
+            ClickBurst& b = g_bursts[i];
+            b.life -= dt;
+            if (b.life <= 0.0f) { g_bursts[i] = g_bursts.back(); g_bursts.pop_back(); continue; }
+            b.p.x += b.v.x * dt; b.p.y += b.v.y * dt;
+            b.v.x *= (1.0f - 2.6f * dt); b.v.y *= (1.0f - 2.6f * dt);
+            const float t = b.life / b.maxLife;
+            const int a = static_cast<int>(220.0f * t);
+            dl->AddCircleFilled(b.p, b.size * (0.6f + 0.4f * t), IM_COL32(110, 240, 165, a), 8);
+            ++i;
+        }
+    }
 
     // Callers pass ids like "##lx_x"; ImGui treats a label beginning with "##" as
     // hidden, but "####..." would leak visible text. Normalize to exactly one "##".
@@ -587,11 +636,14 @@ namespace NullWidgets
         ImGui::InvisibleButton(id, ImVec2(width, h));
         bool hovered = ImGui::IsItemHovered();
         bool changed = false;
+        const bool wasOn = value && *value;
         if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && !swatchClicked && !badgeClicked)
         {
             *value = !(*value);
             changed = true;
         }
+        if (changed && value && *value && !wasOn)
+            SpawnClickBurst(pos.x + 21.0f, pos.y + h * 0.5f);
         if (state && keybindSlot && (ImGui::IsItemClicked(ImGuiMouseButton_Right) || (badgeHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Right))))
         {
             StartRebind(*state, keybindSlot, label);
@@ -599,13 +651,13 @@ namespace NullWidgets
 
         const bool active = *value || forceActiveBorder || isRebinding;
         NoteRowEnabled(id, value && *value);
-        // Flat grouped list row: no per-row card/grid outline. Active rows get a faint blue tint.
+        // Rounded grouped row; enabled rows highlight green (UI accent stays crimson).
         if (active)
-            dl->AddRectFilled(pos, maxPos, IM_COL32(59, 130, 246, 30));
+            dl->AddRectFilled(pos, maxPos, kOnGreenSoft, kRowRound);
         else if (hovered)
-            dl->AddRectFilled(pos, maxPos, IM_COL32(255, 255, 255, 10));
+            dl->AddRectFilled(pos, maxPos, IM_COL32(255, 255, 255, 10), kRowRound);
         if (active)
-            dl->AddRect(pos, maxPos, IM_COL32(96, 165, 250, 90), 0.0f, 0, 1.0f);
+            dl->AddRect(pos, maxPos, kOnGreenRim, kRowRound, 0, 1.0f);
 
         // Square check box on the left side of the row.
         DrawSquareCheck(dl, ImVec2(pos.x, pos.y), h, (*value || isRebinding), accent);
@@ -841,21 +893,23 @@ namespace NullWidgets
             }
         }
 
-        DrawGlass(dl, pos, maxPos, NullTheme::kPanelRounding, accent, hovered, active, (std::string("sci") + id).c_str());
+        (void)accent;
+        const ImVec4& col = kSliderRed;
+        DrawGlass(dl, pos, maxPos, NullTheme::kPanelRounding, col, hovered, active, (std::string("sci") + id).c_str());
 
         dl->AddText(ImVec2(pos.x + padX, pos.y + 6.0f), NullTheme::U32(NullTheme::TextBright()), label);
 
         char buf[48];
         std::snprintf(buf, sizeof(buf), fmt ? fmt : "%d", *value);
         ImVec2 valSz = ImGui::CalcTextSize(buf);
-        dl->AddText(ImVec2(maxPos.x - padX - valSz.x, pos.y + 6.0f), NullTheme::U32(accent), buf);
+        dl->AddText(ImVec2(maxPos.x - padX - valSz.x, pos.y + 6.0f), NullTheme::U32(col), buf);
 
         float t = (maxV > minV) ? std::clamp(static_cast<float>(*value - minV) / static_cast<float>(maxV - minV), 0.0f, 1.0f) : 0.0f;
         float fillX = trackX0 + (trackX1 - trackX0) * t;
         dl->AddRectFilled(ImVec2(trackX0, trackY - 1.5f), ImVec2(trackX1, trackY + 1.5f), IM_COL32(48, 46, 52, 255), 2.0f);
-        dl->AddRectFilled(ImVec2(trackX0, trackY - 1.8f), ImVec2(fillX, trackY + 1.8f), NullTheme::U32(accent), 2.0f);
-        dl->AddRectFilled(ImVec2(fillX - 4.0f, trackY - 6.5f), ImVec2(fillX + 4.0f, trackY + 6.5f), NullTheme::WithAlpha(accent, 0.25f), 4.0f);
-        dl->AddRectFilled(ImVec2(fillX - 3.0f, trackY - 5.8f), ImVec2(fillX + 3.0f, trackY + 5.8f), NullTheme::U32(accent), 3.0f);
+        dl->AddRectFilled(ImVec2(trackX0, trackY - 1.8f), ImVec2(fillX, trackY + 1.8f), NullTheme::U32(col), 2.0f);
+        dl->AddRectFilled(ImVec2(fillX - 4.0f, trackY - 6.5f), ImVec2(fillX + 4.0f, trackY + 6.5f), NullTheme::WithAlpha(col, 0.25f), 4.0f);
+        dl->AddRectFilled(ImVec2(fillX - 3.0f, trackY - 5.8f), ImVec2(fillX + 3.0f, trackY + 5.8f), NullTheme::U32(col), 3.0f);
 
         ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y + 6.0f));
         return changed;
@@ -974,11 +1028,12 @@ namespace NullWidgets
     // Square check box (not a pill toggle) drawn over the real ImGui::Checkbox hit rect.
     static void DrawSquareCheck(ImDrawList* dl, ImVec2 pos, float h, bool active, const ImVec4& accent)
     {
+        (void)accent;
         const float s = 18.0f;
         ImVec2 p0(pos.x + 12.0f, pos.y + (h - s) * 0.5f);
         ImVec2 p1(p0.x + s, p0.y + s);
-        dl->AddRectFilled(p0, p1, active ? NullTheme::WithAlpha(accent, 0.92f) : IM_COL32(16, 34, 28, 230), 4.0f);
-        dl->AddRect(p0, p1, active ? NullTheme::U32(accent) : IM_COL32(150, 220, 185, 90), 4.0f, 0, 1.2f);
+        dl->AddRectFilled(p0, p1, active ? kOnGreenFill : IM_COL32(16, 34, 28, 230), 5.0f);
+        dl->AddRect(p0, p1, active ? kOnGreenFill : IM_COL32(150, 220, 185, 90), 5.0f, 0, 1.2f);
         if (active)
         {
             const ImU32 tick = IM_COL32(10, 30, 22, 255);
@@ -1002,17 +1057,17 @@ namespace NullWidgets
                             ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
         const bool active = !disabled && value && *value;
         NoteRowEnabled(id, active);
-        // Flat grouped list row (no per-row card outline); on = faint blue highlight.
+        // Rounded grouped row; enabled rows highlight green (UI accent stays crimson).
         if (active)
-            dl->AddRectFilled(pos, maxPos, IM_COL32(59, 130, 246, 30));
+            dl->AddRectFilled(pos, maxPos, kOnGreenSoft, kRowRound);
         else if (rowHov)
-            dl->AddRectFilled(pos, maxPos, IM_COL32(255, 255, 255, 10));
+            dl->AddRectFilled(pos, maxPos, IM_COL32(255, 255, 255, 10), kRowRound);
         if (active)
-            dl->AddRect(pos, maxPos, IM_COL32(96, 165, 250, 90), 0.0f, 0, 1.0f);
+            dl->AddRect(pos, maxPos, kOnGreenRim, kRowRound, 0, 1.0f);
 
         dl->AddText(ImVec2(pos.x + 44.0f, pos.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
                     disabled ? NullTheme::U32(NullTheme::TextSubtle())
-                             : (active ? NullTheme::U32(accent) : NullTheme::U32(NullTheme::TextBright())), label);
+                             : (active ? kOnGreenFill : NullTheme::U32(NullTheme::TextBright())), label);
         if (disabled) DrawDisabledTag(dl, disabledTag, pos, maxPos);
 
         // 1) Real ImGui::Checkbox at the left of the row (first interactive item).
@@ -1027,10 +1082,13 @@ namespace NullWidgets
         ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(0, 0, 0, 0));
         ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0, 0, 0, 0));
         ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 0));
+        const bool wasOn = value && *value;
         bool changed = value ? ImGui::Checkbox(HiddenId(id).c_str(), value) : false;
         ImGui::PopStyleColor(5);
         ImGui::PopStyleVar(2);
         if (disabled) ImGui::EndDisabled();
+        if (changed && value && *value && !wasOn)
+            SpawnClickBurst(pos.x + 21.0f, pos.y + h * 0.5f);
         DrawSquareCheck(dl, pos, h, active, accent);
 
         // 2) Clicking the label area toggles the same value (non-overlapping rect).
@@ -1044,6 +1102,7 @@ namespace NullWidgets
             {
                 *value = !*value;
                 changed = true;
+                if (*value) SpawnClickBurst(pos.x + 21.0f, pos.y + h * 0.5f);
             }
         }
 
@@ -1064,9 +1123,9 @@ namespace NullWidgets
                             ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
         const bool rowActive = !disabled && ImGui::IsMouseDown(ImGuiMouseButton_Left) && rowHov;
         if (rowActive)
-            dl->AddRectFilled(pos, maxPos, IM_COL32(59, 130, 246, 24));
+            dl->AddRectFilled(pos, maxPos, NullTheme::WithAlpha(kSliderRed, 0.10f), kRowRound);
         else if (rowHov)
-            dl->AddRectFilled(pos, maxPos, IM_COL32(255, 255, 255, 9));
+            dl->AddRectFilled(pos, maxPos, IM_COL32(255, 255, 255, 9), kRowRound);
 
         dl->AddText(ImVec2(pos.x + 14.0f, pos.y + 5.0f),
                     disabled ? NullTheme::U32(NullTheme::TextSubtle()) : NullTheme::U32(NullTheme::TextBright()), label);
@@ -1081,7 +1140,7 @@ namespace NullWidgets
         }
         ImVec2 vSz = ImGui::CalcTextSize(valBuf);
         dl->AddText(ImVec2(maxPos.x - 14.0f - vSz.x, pos.y + 5.0f),
-                    disabled ? NullTheme::U32(NullTheme::TextSubtle()) : NullTheme::U32(accent), valBuf);
+                    disabled ? NullTheme::U32(NullTheme::TextSubtle()) : NullTheme::U32(kSliderRed), valBuf);
         if (disabled) DrawDisabledTag(dl, disabledTag, pos, maxPos, 14.0f + vSz.x + 10.0f);
 
         ImGui::SetCursorScreenPos(ImVec2(pos.x + 12.0f, pos.y + 22.0f));
@@ -1094,8 +1153,8 @@ namespace NullWidgets
         ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(12, 30, 24, 255));
         ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(18, 42, 33, 255));
         ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(24, 54, 42, 255));
-        ImGui::PushStyleColor(ImGuiCol_SliderGrab, NullTheme::U32(accent, 0.95f));
-        ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, NullTheme::U32(accent, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_SliderGrab, NullTheme::U32(kSliderRed, 0.95f));
+        ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, NullTheme::U32(kSliderRed, 1.0f));
         const std::string sid = HiddenId(id);
         if (isInt) changed = ImGui::SliderInt(sid.c_str(), ival, static_cast<int>(minV), static_cast<int>(maxV), fmt ? fmt : "%d", ImGuiSliderFlags_AlwaysClamp);
         else       changed = ImGui::SliderFloat(sid.c_str(), fval, minV, maxV, fmt ? fmt : "%.1f", ImGuiSliderFlags_AlwaysClamp);

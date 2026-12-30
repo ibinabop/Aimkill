@@ -580,7 +580,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     outFile8.close();
 
     RegisterClassExW(&wc);
-    c::accent = ImVec4(0.863f, 0.078f, 0.235f, 1.00f); // Default crimson #DC143C (turns green while any item is enabled)
+    c::accent = ImVec4(0.863f, 0.078f, 0.235f, 1.00f); // Default crimson #DC143C UI accent
     hwnd = CreateWindowExW(
         NULL,
         wc.lpszClassName,
