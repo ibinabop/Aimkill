@@ -490,7 +490,7 @@ namespace NullWidgets
 
             ImU32 sndCol = state.soundEnabled
                 ? (sndHov ? NullTheme::U32(NullTheme::TextBright()) : NullTheme::U32(NullTheme::TextMuted()))
-                : IM_COL32(180, 75, 95, 220);
+                : NullTheme::U32(NullTheme::TextSubtle());
             DrawSpeakerIcon(dl, ImVec2(sndPos.x + btnW * 0.5f, sndPos.y + btnH * 0.5f), 12.5f, sndCol, !state.soundEnabled);
 
             ImVec2 boltPos(sndPos.x - btnW - 2.0f, y);

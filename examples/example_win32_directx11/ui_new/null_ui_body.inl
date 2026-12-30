@@ -726,7 +726,7 @@
                 }
             }
 
-            dl->AddText(ImVec2(bx + 232.0f, y2 + 9.0f), apkConn ? IM_COL32(75, 235, 115, 255) : IM_COL32(245, 165, 55, 255),
+            dl->AddText(ImVec2(bx + 232.0f, y2 + 9.0f), apkConn ? NullTheme::U32(accent) : NullTheme::U32(NullTheme::TextMuted()),
                         apkConn ? ApkBridge_StatusText() : "Desconectado");
             ImGui::SetCursorScreenPos(ImVec2(bx, y2 + 44.0f));
         };
@@ -960,31 +960,31 @@
             std::string uid = lastUID ? std::to_string(lastUID) : "Connecting";
 
             const char* statusText = "Unknown";
-            ImU32 statusCol = IM_COL32(235, 235, 240, 255);
+            ImU32 statusCol = NullTheme::U32(NullTheme::TextBright());
             const char* phaseText = "Idle";
             int elapsed = 0;
             if (observer)
             {
                 statusText = "Observer";
-                statusCol  = IM_COL32(180, 180, 255, 255);
+                statusCol  = NullTheme::U32(NullTheme::TextMuted());
                 phaseText  = "Spectating";
             }
             else if (!inMatch && !validMatch)
             {
                 statusText = "Lobby";
-                statusCol  = IM_COL32(75, 235, 115, 255);
+                statusCol  = NullTheme::U32(NullTheme::AuroraGreen());
                 phaseText  = "Lobby";
             }
             else if (!inMatch && validMatch)
             {
                 statusText = "Match Found";
-                statusCol  = IM_COL32(255, 180, 60, 255);
+                statusCol  = NullTheme::U32(NullTheme::AuroraTeal());
                 phaseText  = "Queue";
             }
             else if (inMatch)
             {
                 statusText = "In Match";
-                statusCol  = IM_COL32(255, 95, 95, 255);
+                statusCol  = NullTheme::U32(NullTheme::AuroraLime());
                 if (jm.MatchStartTimestamp != 0)
                     elapsed = static_cast<int>(std::time(nullptr) - jm.MatchStartTimestamp);
                 if (elapsed < 5)        phaseText = "Loading";
@@ -1072,14 +1072,14 @@
             const float step = 28.0f;
             const float innerW = colW - 28.0f;
             NullWidgets::TelemetryLine(cdl, regF, "Status", statusText, statusCol, ImVec2(tMin.x + 14.0f, ty), innerW); ty += step;
-            NullWidgets::TelemetryLine(cdl, regF, "Mode", modeName, IM_COL32(205, 205, 255, 255), ImVec2(tMin.x + 14.0f, ty), innerW); ty += step;
-            NullWidgets::TelemetryLine(cdl, regF, "Phase", phaseText, IM_COL32(155, 205, 255, 255), ImVec2(tMin.x + 14.0f, ty), innerW); ty += step;
-            NullWidgets::TelemetryLine(cdl, regF, "Match Time", timeBuffer, IM_COL32(255, 230, 130, 255), ImVec2(tMin.x + 14.0f, ty), innerW); ty += step;
+            NullWidgets::TelemetryLine(cdl, regF, "Mode", modeName, NullTheme::U32(NullTheme::TextBright()), ImVec2(tMin.x + 14.0f, ty), innerW); ty += step;
+            NullWidgets::TelemetryLine(cdl, regF, "Phase", phaseText, NullTheme::U32(NullTheme::AuroraTeal()), ImVec2(tMin.x + 14.0f, ty), innerW); ty += step;
+            NullWidgets::TelemetryLine(cdl, regF, "Match Time", timeBuffer, NullTheme::U32(NullTheme::TextBright()), ImVec2(tMin.x + 14.0f, ty), innerW); ty += step;
             cdl->AddLine(ImVec2(tMin.x + 14.0f, ty + 2.0f), ImVec2(tMax.x - 14.0f, ty + 2.0f), NullTheme::WithAlpha(accent, 0.22f), 1.0f); ty += 12.0f;
-            NullWidgets::TelemetryLine(cdl, regF, "UID", uid.c_str(), IM_COL32(170, 255, 170, 255), ImVec2(tMin.x + 14.0f, ty), innerW); ty += step;
-            NullWidgets::TelemetryLine(cdl, regF, "Region", server.c_str(), IM_COL32(130, 245, 245, 255), ImVec2(tMin.x + 14.0f, ty), innerW); ty += step;
-            NullWidgets::TelemetryLine(cdl, regF, "Game Server", gameServer.c_str(), IM_COL32(175, 255, 175, 255), ImVec2(tMin.x + 14.0f, ty), innerW); ty += step;
-            NullWidgets::TelemetryLine(cdl, regF, "Proxy Server", proxyServer.c_str(), IM_COL32(255, 205, 130, 255), ImVec2(tMin.x + 14.0f, ty), innerW); ty += step;
+            NullWidgets::TelemetryLine(cdl, regF, "UID", uid.c_str(), NullTheme::U32(NullTheme::AuroraLime()), ImVec2(tMin.x + 14.0f, ty), innerW); ty += step;
+            NullWidgets::TelemetryLine(cdl, regF, "Region", server.c_str(), NullTheme::U32(NullTheme::AuroraTeal()), ImVec2(tMin.x + 14.0f, ty), innerW); ty += step;
+            NullWidgets::TelemetryLine(cdl, regF, "Game Server", gameServer.c_str(), NullTheme::U32(NullTheme::AuroraLime()), ImVec2(tMin.x + 14.0f, ty), innerW); ty += step;
+            NullWidgets::TelemetryLine(cdl, regF, "Proxy Server", proxyServer.c_str(), NullTheme::U32(NullTheme::TextMuted()), ImVec2(tMin.x + 14.0f, ty), innerW); ty += step;
             std::string netInfo = std::string(analyzer.IsPCClient ? "PC" : "Mobile") + " / " + (analyzer.IsMUDP ? "MUDP" : "TCP");
             NullWidgets::TelemetryLine(cdl, regF, "Platform / Net", netInfo.c_str(), NullTheme::U32(NullTheme::TextBright()), ImVec2(tMin.x + 14.0f, ty), innerW);
         }
@@ -1508,7 +1508,7 @@
             {
                 // Bridge bar
                 bool apkConn = ApkBridge_IsConnected();
-                ImU32 apkCol = apkConn ? IM_COL32(75, 235, 115, 255) : IM_COL32(245, 165, 55, 255);
+                ImU32 apkCol = apkConn ? NullTheme::U32(accent) : NullTheme::U32(NullTheme::TextMuted());
                 cdl->AddText(boldF, 13.0f, ImVec2(col1X, startY), apkCol,
                              (std::string("APK Lib: ") + ApkBridge_StatusText()).c_str());
 
@@ -1713,7 +1713,7 @@
                 char offBuf[64];
                 std::snprintf(offBuf, sizeof(offBuf), "%d / %d", ti.resolvedFields, ti.totalFields);
                 cdl->AddText(boldF, 13.0f, ImVec2(col2X, ty), NullTheme::U32(NullTheme::TextMuted()), "Offsets");
-                cdl->AddText(boldF, 13.0f, ImVec2(col2X + 90.0f, ty), ti.patternAimbotOnly ? IM_COL32(245, 165, 55, 255) : NullTheme::U32(NullTheme::TextBright()), offBuf);
+                cdl->AddText(boldF, 13.0f, ImVec2(col2X + 90.0f, ty), ti.patternAimbotOnly ? NullTheme::U32(NullTheme::MissingRed()) : NullTheme::U32(NullTheme::TextBright()), offBuf);
             }
         }
 
