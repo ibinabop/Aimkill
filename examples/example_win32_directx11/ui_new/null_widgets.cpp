@@ -1062,10 +1062,10 @@ namespace NullWidgets
         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(4.0f, 1.0f));
         ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
         ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 3.0f);
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(48, 46, 52, 255));
-        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(62, 60, 68, 255));
-        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(70, 68, 78, 255));
-        ImGui::PushStyleColor(ImGuiCol_SliderGrab, NullTheme::U32(accent));
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(12, 30, 24, 255));
+        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(18, 42, 33, 255));
+        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(24, 54, 42, 255));
+        ImGui::PushStyleColor(ImGuiCol_SliderGrab, NullTheme::U32(accent, 0.95f));
         ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, NullTheme::U32(accent, 1.0f));
         const std::string sid = HiddenId(id);
         if (isInt) changed = ImGui::SliderInt(sid.c_str(), ival, static_cast<int>(minV), static_cast<int>(maxV), fmt ? fmt : "%d", ImGuiSliderFlags_AlwaysClamp);

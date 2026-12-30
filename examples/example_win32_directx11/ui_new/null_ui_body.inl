@@ -1770,6 +1770,58 @@
         }
     }
 
+    // Update notification (v0.11+): async version check at startup, popup when newer.
+    {
+        using namespace NullUpdate;
+        static bool s_updateChecked = false;
+        if (!s_updateChecked)
+        {
+            s_updateChecked = true;
+            CheckAsync();
+        }
+        State& us = S();
+        if (us.available.load() && !us.dismissed.load())
+        {
+            if (!us.popupOpened.exchange(true))
+                ImGui::OpenPopup("##null_update_popup");
+            const ImVec2 disp = ImGui::GetIO().DisplaySize;
+            ImGui::SetNextWindowPos(ImVec2(disp.x * 0.5f, disp.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+            ImGui::SetNextWindowSize(ImVec2(420.0f, 0.0f), ImGuiCond_Always);
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 10.0f);
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(20.0f, 18.0f));
+            ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(9, 22, 17, 250));
+            ImGui::PushStyleColor(ImGuiCol_Border, NullTheme::U32(accent, 0.65f));
+            ImGui::PushStyleColor(ImGuiCol_Text, NullTheme::U32(NullTheme::TextBright()));
+            if (ImGui::BeginPopupModal("##null_update_popup", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove))
+            {
+                const std::string latest = LatestLabel();
+                ImGui::PushStyleColor(ImGuiCol_Text, NullTheme::U32(accent));
+                ImGui::TextUnformatted("ACTUALIZACION DISPONIBLE");
+                ImGui::PopStyleColor();
+                ImGui::Spacing();
+                ImGui::Text("Nueva version %s lista (actual v%s).", latest.empty() ? "?" : latest.c_str(), kAppVersion);
+                ImGui::TextUnformatted("Actualiza para recibir las ultimas funciones y offsets.");
+                ImGui::Spacing();
+                ImGui::Spacing();
+                if (ImGui::Button("Actualizar", ImVec2(180.0f, 34.0f)))
+                {
+                    ::ShellExecuteA(nullptr, "open", kUpdateLink, nullptr, nullptr, SW_SHOWNORMAL);
+                    us.dismissed = true;
+                    ImGui::CloseCurrentPopup();
+                }
+                ImGui::SameLine();
+                if (ImGui::Button("Despues", ImVec2(180.0f, 34.0f)))
+                {
+                    us.dismissed = true;
+                    ImGui::CloseCurrentPopup();
+                }
+                ImGui::EndPopup();
+            }
+            ImGui::PopStyleColor(3);
+            ImGui::PopStyleVar(2);
+        }
+    }
+
     notificationSystem.DrawNotifications();
 
     ImGui::End();
