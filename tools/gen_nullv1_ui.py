@@ -42,6 +42,13 @@ WIRE = {
     "F_Rage":          ("bool",  "&g_Globals.AimBot.RageEnabled"),
     "F_NoRecoil":      ("bool",  "&g_Globals.AimBot.NoRecoil"),
     "F_ShowFov":       ("bool",  "&g_Globals.Misc.ShowAimbotFov"),
+    # Batch 2: consumers verified by grep in EspLines/Data (Aimbot.cpp, Data.cpp, SniperAI.cpp).
+    "F_Legit":             ("bool",  "&g_Globals.AimBot.LegitEnabled"),
+    "F_RageAlwaysOn":      ("bool",  "&g_Globals.AimBot.RageAlwaysOn"),
+    "V_RageFov":           ("int",   "&g_Globals.AimBot.RageFov"),
+    "V_RageDistance":      ("int",   "&g_Globals.AimBot.RageDistance"),
+    "F_RageIgnoreKnocked": ("bool",  "&g_Globals.AimBot.IgnoreKnocked"),
+    "F_RageIgnoreBots":    ("bool",  "&g_Globals.AimBot.IgnoreBots"),
 }
 
 KIND = {"section":0,"toggle":1,"slider":2,"combo":3,"keycombo":4,"info":5,"button":6,"text":7,"gap":8}
