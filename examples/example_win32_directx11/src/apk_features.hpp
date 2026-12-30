@@ -45,6 +45,10 @@ namespace apk {
     inline constexpr int kAutoTeleportTypeId = 59914;
     inline constexpr int kAutoTeleportId = 59910;
 
+    // AimKill strength (1..3), driven by the red slider in AIMKILL.
+    // 1 = Aimkill Send only, 2 = + Aimkill Safe, 3 = + Aimkill HitObject.
+    inline int aimKillLevel = 1;
+
     struct FeatureEntry { int id; bool* flag; };
     inline FeatureEntry kFeatureEntries[] = {
         { 102,   &enableFunctions },
@@ -66,6 +70,20 @@ namespace apk {
     inline void SendFeature(int id, int value) {
         ApkBridge_SetFeature(id, value);
         lastSent[id] = value;
+    }
+
+    // Applies the 1..3 AimKill strength to the verified AimKill feature ids.
+    // Level 1 keeps Aimkill Send on, 2 adds Aimkill Safe, 3 adds Aimkill HitObject.
+    inline void ApplyAimKillLevel(int level) {
+        if (level < 1) level = 1;
+        if (level > 3) level = 3;
+        aimKillLevel = level;
+        aimkillSend = true;
+        aimkillSafe = (level >= 2);
+        aimkillHitObject = (level >= 3);
+        SendFeature(1070, 1);
+        SendFeature(1072, aimkillSafe ? 1 : 0);
+        SendFeature(1073, aimkillHitObject ? 1 : 0);
     }
 
     inline void PrimeFeatureState() {

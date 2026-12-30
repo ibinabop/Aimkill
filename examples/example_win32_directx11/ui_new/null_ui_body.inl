@@ -1592,6 +1592,10 @@
                 DrawApkToggleNew("##lx_a_safe", "Aimkill Safe",       &apk::aimkillSafe,      1072,  col1X, colW);
                 DrawApkToggleNew("##lx_a_ho",   "Aimkill HitObject",  &apk::aimkillHitObject, 1073,  col1X, colW);
 
+                ImGui::SetCursorScreenPos(ImVec2(col1X, rowY + 4.0f * 40.0f));
+                if (NullWidgets::SliderRowI("##lx_a_lvl", "AimKill Strength", &apk::aimKillLevel, 1, 3, accent, colW, "%d", " / 3", false, nullptr))
+                    apk::ApplyAimKillLevel(apk::aimKillLevel);
+
                 ImGui::SetCursorScreenPos(ImVec2(col2X, rowY));
                 DrawApkToggleNew("##lx_a_sw",   "Auto Switch",        &apk::autoSwitch,       5680,  col2X, colW);
                 DrawApkToggleNew("##lx_a_cov",  "Cover Hit",          &apk::coverHit,         1307,  col2X, colW);

@@ -49,6 +49,14 @@ WIRE = {
     "V_RageDistance":      ("int",   "&g_Globals.AimBot.RageDistance"),
     "F_RageIgnoreKnocked": ("bool",  "&g_Globals.AimBot.IgnoreKnocked"),
     "F_RageIgnoreBots":    ("bool",  "&g_Globals.AimBot.IgnoreBots"),
+    # Batch 3: consumers re-verified in current native code before wiring.
+    "F_AimIgnoreKnocked":  ("bool",  "&g_Globals.AimBot.IgnoreKnocked"),   # Aimbot.cpp / Data.cpp
+    "F_AimIgnoreBots":     ("bool",  "&g_Globals.AimBot.IgnoreBots"),     # Data.cpp
+    "F_AimHeadshotOnly":   ("bool",  "&g_Globals.Silent.AimHead"),        # SilentAimSafe.cpp
+    "V_SilentFov":         ("int",   "&g_Globals.Silent.Fov"),            # SilentAimSafe.cpp
+    "V_EspRange":          ("int",   "&g_Globals.Visuals.DistanceEsp"),   # Visual.cpp
+    "V_EspLineOrigin":     ("int",   "&g_Globals.Visuals.EspLines"),      # Visual.cpp
+    "F_Fps144":            ("bool",  "&g_Globals.Misc.FPS120"),           # Data.cpp
 }
 
 KIND = {"section":0,"toggle":1,"slider":2,"combo":3,"keycombo":4,"info":5,"button":6,"text":7,"gap":8}
@@ -98,6 +106,9 @@ for tab in order:
         elif kind == "slider":
             if iid in WIRE and WIRE[iid][0] in ("float","int"):
                 wire, ptr = ("WFloat" if WIRE[iid][0]=="float" else "WInt"), WIRE[iid][1]
+        elif kind == "combo":
+            if iid in WIRE and WIRE[iid][0] == "int":
+                wire, ptr = "WInt", WIRE[iid][1]
         mn = it.get("min") or "0"; mx = it.get("max") or "100"
         def num(x):
             try: return float(re.sub(r'[fF]$','',x))

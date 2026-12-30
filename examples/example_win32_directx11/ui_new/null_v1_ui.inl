@@ -146,9 +146,17 @@ namespace NullV1
 
             case KCombo:
             {
-                Slot& s = SlotFor(tabIndex, it);
+                int* comboPtr = nullptr;
+                if (it.wire == WInt && it.ptr)
+                {
+                    comboPtr = static_cast<int*>(it.ptr);
+                }
+                else
+                {
+                    comboPtr = &SlotFor(tabIndex, it).i;
+                }
                 ImGui::SetCursorScreenPos(ImVec2(x, y));
-                NullWidgets::DropdownRow(idBuf, it.label, it.options, it.optionCount, &s.i, accent, width, false);
+                NullWidgets::DropdownRow(idBuf, it.label, it.options, it.optionCount, comboPtr, accent, width, false);
                 y = ImGui::GetCursorScreenPos().y;
                 break;
             }
