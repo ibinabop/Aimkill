@@ -158,7 +158,10 @@
         Exploit::AimVis::Stop();
     }
 
-    if (g_ColliderAimbot.Enabled)
+    // Task 1: NULL V1 AimLock / Sin Retroceso drive the same ColliderAimbot worker
+    // as the Aimkill "Aimbot Hex" toggle, so they work without enabling that toggle.
+    const bool wantHexWorker = g_ColliderAimbot.Enabled || g_Globals.AimBot.AimLock || g_Globals.AimBot.NoRecoil;
+    if (wantHexWorker)
     {
         if (!g_ColliderAimbot.IsRunning()) g_ColliderAimbot.Start();
     }
@@ -459,12 +462,8 @@
 
                 std::thread([userCopy, passCopy, saveCopy]()
                 {
-                    notificationSystem.AddNotification(
-                        OBF("NULL CHEATS"),
-                        OBF("Connecting To DataBase"),
-                        ImGui::GetColorU32(c::accent)
-                    );
-
+                    // Task 5: no toast overlays (clean UI). Auth state is shown by the
+                    // button label / status line on the login screen only.
                     std::string authMsg;
                     bool success = CustomAuth::Login(AuthApp, userCopy, passCopy, authMsg);
 
@@ -478,7 +477,6 @@
                         else
                             ClearCredentials();
                         std::string welcomeMsg = std::string(OBF("Welcome (")) + AuthApp.user_data.username + std::string(OBF(")"));
-                        notificationSystem.AddNotification(OBF("NULL CHEATS"), welcomeMsg.c_str(), ImGui::GetColorU32(c::accent));
                         { std::lock_guard<std::mutex> lk(s_loginMsgMutex); s_loginResultMsg = welcomeMsg; }
                         is_authorized = true;
                         menu_state = 1;
@@ -487,7 +485,6 @@
                     else
                     {
                         std::string failMsg = std::string(OBF("Login Failed: ")) + authMsg;
-                        notificationSystem.AddNotification(OBF("NULL CHEATS"), failMsg.c_str(), ImGui::GetColorU32(c::accent));
                         { std::lock_guard<std::mutex> lk(s_loginMsgMutex); s_loginResultMsg = failMsg; }
                         if (!is_authorized)
                             menu_state = 0;
@@ -566,7 +563,6 @@
                     {
                         SaveCredentials(userCopy.c_str(), passCopy.c_str());
                         std::string welcomeMsg = std::string(OBF("Registered & Logged In (")) + AuthApp.user_data.username + std::string(OBF(")"));
-                        notificationSystem.AddNotification(OBF("NULL CHEATS"), welcomeMsg.c_str(), ImGui::GetColorU32(c::accent));
                         { std::lock_guard<std::mutex> lk(s_loginMsgMutex); s_loginResultMsg = welcomeMsg; }
                         is_authorized = true;
                         menu_state = 1;
@@ -575,7 +571,6 @@
                     else
                     {
                         std::string failMsg = std::string(OBF("Register Failed: ")) + authMsg;
-                        notificationSystem.AddNotification(OBF("NULL CHEATS"), failMsg.c_str(), ImGui::GetColorU32(c::accent));
                         { std::lock_guard<std::mutex> lk(s_loginMsgMutex); s_loginResultMsg = failMsg; }
                         s_loginResult.store(2);
                     }
@@ -642,15 +637,19 @@
     {
         winAction = NullSim::DrawDashboardHeader(dl, g_nullUI, g_nullFonts, accent);
 
-        // Task 5: content pane shifted right of the vertical sidebar (sidebar 16..166).
-        const float padX   = 190.0f;
+        // Task 5: content pane shifted right of the vertical sidebar (sidebar 16..188 + divider).
+        const float padX   = 208.0f;
         const float colGap = 20.0f;
         const float bodyY  = 74.0f;
         const float bodyH  = winH - bodyY - 30.0f;
         const float bodyW  = winW - padX - 20.0f;
 
         // Task 4: manual APK target block (single dropdown + one Inject/Disconnect button).
-        auto DrawApkManualBlock = [&](float bx, float by, float bw)
+        // NOTE: accent is captured by VALUE on purpose. With `[&]` the MSVC 17.14 x64
+        // optimizer emitted the DropdownRow call below without writing the 6th
+        // (const ImVec4& accent) stack argument, crashing on garbage. Capturing by
+        // value keeps the argument materialized.
+        auto DrawApkManualBlock = [&, accent](float bx, float by, float bw)
         {
             static const char* kApkTargets[] = { "Free Fire v7a", "Free Fire Play Store", "Free Fire India", "Free Fire MAX" };
             static const char* kApkPkgs[] = { "com.dts.freefireth", "com.dts.freefireth", "com.garena.game.ffi", "com.dts.freefiremax" };
@@ -956,9 +955,6 @@
                                         // Task 3: aimbot pattern follows the selected target
                                         // (ffv7a / ffv8a / ffmv7a) instead of being hard-coded.
                                         Smarty_AIMBOT_VERSION(NullOffsets::ActiveInfo().aimbotPattern);
-                                        char msg[256];
-                                        std::snprintf(msg, sizeof(msg), "Aimbot Applied [%s] [%s]", FWork::MatchTypeName(type), boneName);
-                                        notificationSystem.AddNotification("NULL CHEATS", msg, ImGui::GetColorU32(ImVec4(0.2f, 1.0f, 0.2f, 1.0f)));
                                         last_applied_match = currentMatch;
                                         aim_applied_match = true;
                                     }
@@ -972,7 +968,6 @@
                     {
                         aim_thread_running = false;
                         MemoryHex::universaltime = 0;
-                        notificationSystem.AddNotification("NULL CHEATS", "Auto Aimbot Disabled", ImGui::GetColorU32(ImVec4(1.0f, 0.8f, 0.0f, 1.0f)));
                     }
                 }
 
@@ -1163,8 +1158,8 @@
                 bool on = Chamsespbox;
                 std::thread([on]()
                 {
+                    (void)on;
                     client.SendCommand("chams3d");
-                    notificationSystem.AddNotification("Notification", on ? "Chams 3d On" : "Chams 3d Off!", ImGui::GetColorU32(c::accent));
                 }).detach();
             }
             ImGui::SetCursorScreenPos(ImVec2(col2X, ImGui::GetCursorScreenPos().y));

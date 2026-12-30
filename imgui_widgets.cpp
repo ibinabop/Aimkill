@@ -3229,6 +3229,10 @@ bool ImGui::SliderScalar(const char* label, ImGuiDataType data_type, void* p_dat
 {
     ImGuiWindow* window = GetCurrentWindow();
     std::string name = label;
+    // Compact mode for hidden-id ("##") sliders used inside Null UI rows: the row
+    // card draws the label/value, so the widget draws only a flat track + fill + knob
+    // (no raw "##id" text, no gradient, no particles, 22px tall).
+    const bool compact = (label && label[0] == '#' && label[1] == '#');
 
     if (window->SkipItems || (bool)search[0] == true && name.find(search) == std::string::npos)
         return false;
@@ -3237,7 +3241,8 @@ bool ImGui::SliderScalar(const char* label, ImGuiDataType data_type, void* p_dat
     const ImGuiStyle& style = g.Style;
     const ImGuiID id = window->GetID(label);
 
-    const ImVec2 item_size = ImVec2(ImGui::GetContentRegionAvail().x - 0.0f, 50.0f);
+    const ImVec2 item_size = compact ? ImVec2(ImGui::CalcItemWidth(), 22.0f)
+                                     : ImVec2(ImGui::GetContentRegionAvail().x - 0.0f, 50.0f);
     const ImVec2 widget_pos = window->DC.CursorPos + ImVec2(0.f, 0.f);
     const ImRect frame_bb(widget_pos, widget_pos + item_size);
     const ImVec2 frame_size = frame_bb.GetSize();
@@ -3255,8 +3260,9 @@ bool ImGui::SliderScalar(const char* label, ImGuiDataType data_type, void* p_dat
         it_anim = anim.find(id);
     }
 
-    // Slider bar: 10px padding from left and right inside widget
-    const ImRect slider_bb(frame_bb.Min + ImVec2(10, 30), frame_bb.Max - ImVec2(10, 13));
+    // Slider bar: 10px padding from left and right inside widget (compact: whole rect)
+    const ImRect slider_bb = compact ? ImRect(frame_bb.Min, frame_bb.Max)
+                                     : ImRect(frame_bb.Min + ImVec2(10, 30), frame_bb.Max - ImVec2(10, 13));
 
     if (format == NULL)
         format = DataTypeGetInfo(data_type)->PrintFmt;
@@ -3287,6 +3293,21 @@ bool ImGui::SliderScalar(const char* label, ImGuiDataType data_type, void* p_dat
     const bool value_changed = SliderBehavior(ImRect(slider_bb.Min - ImVec2(8, 0), slider_bb.Max + ImVec2(8, 0)), id, data_type, p_data, p_min, p_max, format, flags, &grab_bb);
     if (value_changed)
         MarkItemEdited(id);
+
+    if (compact)
+    {
+        ImDrawList* cdl = window->DrawList;
+        const ImU32 trackCol = GetColorU32(ImGuiCol_FrameBg);
+        const ImU32 fillCol = GetColorU32(ImGuiCol_SliderGrab);
+        const float grabCx = (grab_bb.Min.x + grab_bb.Max.x) * 0.5f;
+        const float fillW = ImClamp(grabCx - slider_bb.Min.x, 0.0f, frame_bb.GetWidth());
+        cdl->AddRectFilled(frame_bb.Min, frame_bb.Max, trackCol, 4.0f);
+        if (fillW > 0.5f)
+            cdl->AddRectFilled(frame_bb.Min, ImVec2(frame_bb.Min.x + fillW, frame_bb.Max.y), fillCol, 4.0f);
+        const float kx = ImClamp(grabCx, frame_bb.Min.x + 1.0f, frame_bb.Max.x - 1.0f);
+        cdl->AddRectFilled(ImVec2(kx - 1.5f, frame_bb.Min.y), ImVec2(kx + 1.5f, frame_bb.Max.y), IM_COL32(242, 241, 244, 255), 1.5f);
+        return value_changed;
+    }
 
     char value_buf[64];
     const char* value_buf_end = value_buf + DataTypeFormatString(value_buf, IM_ARRAYSIZE(value_buf), data_type, p_data, format);

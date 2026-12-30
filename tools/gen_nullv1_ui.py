@@ -15,26 +15,32 @@ def esc(s):
         else: out.append('\\%03o' % b)
     return '"' + "".join(out) + '"'
 
-# Verified native wiring: NULL V1 id -> (kind, C expression). Only names that map 1:1
-# to existing Aimkill globals verified in src/Globals.hpp.
+# Verified native wiring: NULL V1 id -> (kind, C expression). Only globals that are
+# BOTH declared in src/Globals.hpp AND read by a real native consumer (not UI-only):
+#   Visuals.*        -> EspLines/Visual/Visual.cpp, main.cpp
+#   Misc.ShowAimbotFov -> main.cpp
+#   AimBot.RageEnabled -> EspLines/Data/Aimbot.cpp, Data.cpp
+#   AimBot.AimLock/NoRecoil -> EspLines/Memory/AimbotHex.h (ColliderAimbot worker)
+#   Silent.Enabled   -> EspLines/Data/SilentAimSafe.cpp
+# Fields that are declared but never read by native code (ESPHealthTEXT, ShowArrow,
+# ESPWeaponIcon, Misc.FastReload) are intentionally NOT wired: they stay MISSING.
 WIRE = {
     "F_EspBox":        ("bool",  "&g_Globals.Visuals.Box"),
     "F_EspFill":       ("bool",  "&g_Globals.Visuals.FillColorBox"),
     "F_EspSkeleton":   ("bool",  "&g_Globals.Visuals.Skeleton"),
     "F_EspLines":      ("bool",  "&g_Globals.Visuals.Lines"),
     "F_EspHealth":     ("bool",  "&g_Globals.Visuals.HealthBar"),
-    "F_EspHealthText": ("bool",  "&g_Globals.Visuals.ESPHealthTEXT"),
     "F_EspName":       ("bool",  "&g_Globals.Visuals.Name"),
     "F_EspDistance":   ("bool",  "&g_Globals.Visuals.Distance"),
     "F_EspWeapon":     ("bool",  "&g_Globals.Visuals.ESPWeapon"),
-    "F_EspWeaponIcon": ("bool",  "&g_Globals.Visuals.ESPWeaponIcon"),
-    "F_EspArrows":     ("bool",  "&g_Globals.Visuals.ShowArrow"),
     "F_HeadDot":       ("bool",  "&g_Globals.Visuals.HeadDot"),
     "V_EspHeadDotSize":("float", "&g_Globals.Visuals.HeadDotSize"),
     "F_EnemyCounter":  ("bool",  "&g_Globals.Visuals.ShowNearEnemyCount"),
     "F_EspRgb":        ("bool",  "&g_Globals.Visuals.RGB"),
+    "F_AimLock":       ("bool",  "&g_Globals.AimBot.AimLock"),
+    "F_Silent":        ("bool",  "&g_Globals.Silent.Enabled"),
+    "F_Rage":          ("bool",  "&g_Globals.AimBot.RageEnabled"),
     "F_NoRecoil":      ("bool",  "&g_Globals.AimBot.NoRecoil"),
-    "F_FastReload":    ("bool",  "&g_Globals.Misc.FastReload"),
     "F_ShowFov":       ("bool",  "&g_Globals.Misc.ShowAimbotFov"),
 }
 

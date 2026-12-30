@@ -10,6 +10,15 @@
 
 namespace NullWidgets
 {
+    // Callers pass ids like "##lx_x"; ImGui treats a label beginning with "##" as
+    // hidden, but "####..." would leak visible text. Normalize to exactly one "##".
+    static std::string HiddenId(const char* id)
+    {
+        std::string s = id ? id : "";
+        while (s.size() >= 2 && s[0] == '#' && s[1] == '#') s.erase(0, 2);
+        return std::string("##") + s;
+    }
+
     const char* VkToLabel(int vk)
     {
         if (vk <= 0) return "NONE";
@@ -894,14 +903,14 @@ namespace NullWidgets
         ImVec2 maxPos(pos.x + width, pos.y + h);
         ImDrawList* dl = ImGui::GetWindowDrawList();
 
-        ImGui::SetCursorScreenPos(pos);
-        ImGui::InvisibleButton((std::string(id) + "_bg").c_str(), ImVec2(width, h));
-        const bool hovered = !disabled && ImGui::IsItemHovered();
-
-        const bool active = !disabled && *value;
-        dl->AddRectFilled(pos, maxPos, hovered ? NullTheme::U32(NullTheme::BgCardHover()) : NullTheme::U32(NullTheme::BgCard()), NullTheme::kPanelRounding);
+        // Pure visual hover test (does NOT claim ImGui hover), so the real Checkbox
+        // and the label hit-button below stay the first interactive items.
+        const bool rowHov = !disabled && ImGui::IsMouseHoveringRect(pos, maxPos, false) &&
+                            ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
+        const bool active = !disabled && value && *value;
+        dl->AddRectFilled(pos, maxPos, rowHov ? NullTheme::U32(NullTheme::BgCardHover()) : NullTheme::U32(NullTheme::BgCard()), NullTheme::kPanelRounding);
         dl->AddRect(pos, maxPos, active ? NullTheme::U32(accent, 0.92f)
-                                        : (hovered ? NullTheme::U32(NullTheme::BorderHover()) : NullTheme::U32(NullTheme::BorderDim())),
+                                        : (rowHov ? NullTheme::U32(NullTheme::BorderHover()) : NullTheme::U32(NullTheme::BorderDim())),
                     NullTheme::kPanelRounding, 0, 1.0f);
 
         dl->AddText(ImVec2(pos.x + 42.0f, pos.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
@@ -909,8 +918,8 @@ namespace NullWidgets
                              : (active ? NullTheme::U32(accent) : NullTheme::U32(NullTheme::TextBright())), label);
         if (disabled) DrawDisabledTag(dl, disabledTag, pos, maxPos);
 
+        // 1) Real ImGui::Checkbox at the left of the row (first interactive item).
         ImGui::SetCursorScreenPos(ImVec2(pos.x + 12.0f, pos.y + (h - 18.0f) * 0.5f));
-        bool changed = false;
         if (disabled) ImGui::BeginDisabled();
         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f, 2.0f));
         ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 4.0f);
@@ -919,10 +928,24 @@ namespace NullWidgets
         ImGui::PushStyleColor(ImGuiCol_FrameBgActive, NullTheme::U32(NullTheme::BgButtonHov()));
         ImGui::PushStyleColor(ImGuiCol_CheckMark, NullTheme::U32(accent));
         ImGui::PushStyleColor(ImGuiCol_Border, NullTheme::U32(NullTheme::BorderHover()));
-        changed = ImGui::Checkbox((std::string("##") + id).c_str(), value);
+        bool changed = value ? ImGui::Checkbox(HiddenId(id).c_str(), value) : false;
         ImGui::PopStyleColor(5);
         ImGui::PopStyleVar(2);
         if (disabled) ImGui::EndDisabled();
+
+        // 2) Clicking the label area toggles the same value (non-overlapping rect).
+        if (!disabled && value)
+        {
+            std::string lid = HiddenId(id);
+            lid.erase(0, 2);
+            ImGui::SetCursorScreenPos(ImVec2(pos.x + 36.0f, pos.y));
+            ImGui::InvisibleButton((std::string("##lbl_") + lid).c_str(), ImVec2((std::max)(1.0f, width - 40.0f), h));
+            if (ImGui::IsItemClicked())
+            {
+                *value = !*value;
+                changed = true;
+            }
+        }
 
         ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y + 6.0f));
         return changed && !disabled;
@@ -969,7 +992,7 @@ namespace NullWidgets
         ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(70, 68, 78, 255));
         ImGui::PushStyleColor(ImGuiCol_SliderGrab, NullTheme::U32(accent));
         ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, NullTheme::U32(accent, 1.0f));
-        const std::string sid = std::string("##") + id;
+        const std::string sid = HiddenId(id);
         if (isInt) changed = ImGui::SliderInt(sid.c_str(), ival, static_cast<int>(minV), static_cast<int>(maxV), fmt ? fmt : "%d", ImGuiSliderFlags_AlwaysClamp);
         else       changed = ImGui::SliderFloat(sid.c_str(), fval, minV, maxV, fmt ? fmt : "%.1f", ImGuiSliderFlags_AlwaysClamp);
         ImGui::PopStyleColor(5);
@@ -997,47 +1020,118 @@ namespace NullWidgets
     bool DropdownRow(const char* id, const char* label, const char* const* options, int optionCount,
                      int* currentIndex, const ImVec4& accent, float width, bool disabled)
     {
+        // NOTE: this project's ImGui has a customized, display-only BeginCombo (it
+        // never opens a popup), so DropdownRow is implemented with a real clickable
+        // row + ImGui popup/Selectable list. Works for the sidebar target selector,
+        // the APK target selector, the language selector and the V1 combo rows.
         const float h = 38.0f;
         ImVec2 pos = ImGui::GetCursorScreenPos();
         ImVec2 maxPos(pos.x + width, pos.y + h);
         ImDrawList* dl = ImGui::GetWindowDrawList();
 
-        dl->AddRectFilled(pos, maxPos, NullTheme::U32(NullTheme::BgCard()), NullTheme::kPanelRounding);
-        dl->AddRect(pos, maxPos, NullTheme::U32(NullTheme::BorderDim()), NullTheme::kPanelRounding, 0, 1.0f);
-        dl->AddText(ImVec2(pos.x + 14.0f, pos.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
-                    disabled ? NullTheme::U32(NullTheme::TextSubtle()) : NullTheme::U32(NullTheme::TextMuted()), label);
+        std::string clean = HiddenId(id);
+        clean.erase(0, 2);
+        const std::string btnId = std::string("##ddbtn_") + clean;
+        const std::string popId = std::string("##ddpop_") + clean;
+
+        ImGui::SetCursorScreenPos(pos);
+        if (disabled) ImGui::BeginDisabled();
+        ImGui::InvisibleButton(btnId.c_str(), ImVec2(width, h));
+        const bool hovered = !disabled && ImGui::IsItemHovered();
+        const bool clicked = !disabled && ImGui::IsItemClicked();
+        if (disabled) ImGui::EndDisabled();
+
+        const bool open = !disabled && ImGui::IsPopupOpen(popId.c_str());
+
+        dl->AddRectFilled(pos, maxPos, hovered ? NullTheme::U32(NullTheme::BgCardHover()) : NullTheme::U32(NullTheme::BgCard()), NullTheme::kPanelRounding);
+        dl->AddRect(pos, maxPos,
+                    open ? NullTheme::WithAlpha(accent, 0.9f)
+                         : (hovered ? NullTheme::U32(NullTheme::BorderHover()) : NullTheme::U32(NullTheme::BorderDim())),
+                    NullTheme::kPanelRounding, 0, 1.0f);
+        const bool hasLabel = (label && label[0] != '\0');
+        if (hasLabel)
+        {
+            dl->AddText(ImVec2(pos.x + 14.0f, pos.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
+                        disabled ? NullTheme::U32(NullTheme::TextSubtle()) : NullTheme::U32(NullTheme::TextBright()), label);
+        }
 
         const char* cur = (optionCount > 0 && currentIndex && *currentIndex >= 0 && *currentIndex < optionCount)
             ? options[*currentIndex] : "";
-        const float boxW = (std::min)(width * 0.60f, 260.0f);
-        const float boxX = maxPos.x - boxW - 8.0f;
+        const float boxW = hasLabel ? (std::min)(width * 0.55f, 240.0f) : (width - 8.0f);
+        const float boxX = hasLabel ? (maxPos.x - boxW - 8.0f) : (pos.x + 4.0f);
+        ImVec2 bMin(boxX, pos.y + 5.0f), bMax(boxX + boxW, pos.y + h - 5.0f);
 
-        ImGui::SetCursorScreenPos(ImVec2(boxX, pos.y + 5.0f));
-        ImGui::SetNextItemWidth(boxW);
+        dl->AddRectFilled(bMin, bMax, NullTheme::U32(NullTheme::BgInput()), NullTheme::kSmallRounding);
+        dl->AddRect(bMin, bMax, hovered ? NullTheme::WithAlpha(accent, 0.75f) : NullTheme::U32(NullTheme::BorderHover()),
+                    NullTheme::kSmallRounding, 0, 1.0f);
+
+        const ImVec2 tSz = ImGui::CalcTextSize(cur);
+        const float textAvail = (bMax.x - 24.0f) - (bMin.x + 10.0f);
+        const float fontSz = (tSz.x > textAvail && textAvail > 8.0f) ? (std::max)(10.0f, ImGui::GetFontSize() * (textAvail / tSz.x)) : 0.0f;
+        ImFont* df = ImGui::GetFont();
+        const float tH = fontSz > 0.0f ? df->CalcTextSizeA(fontSz, FLT_MAX, 0.0f, cur).y : tSz.y;
+        dl->PushClipRect(ImVec2(bMin.x + 10.0f, bMin.y), ImVec2(bMax.x - 24.0f, bMax.y), true);
+        if (fontSz > 0.0f)
+            dl->AddText(df, fontSz, ImVec2(bMin.x + 10.0f, bMin.y + ((bMax.y - bMin.y) - tH) * 0.5f),
+                        disabled ? NullTheme::U32(NullTheme::TextSubtle()) : NullTheme::U32(NullTheme::TextBright()), cur);
+        else
+            dl->AddText(ImVec2(bMin.x + 10.0f, bMin.y + ((bMax.y - bMin.y) - tSz.y) * 0.5f),
+                        disabled ? NullTheme::U32(NullTheme::TextSubtle()) : NullTheme::U32(NullTheme::TextBright()), cur);
+        dl->PopClipRect();
+
+        const ImU32 chCol = disabled ? NullTheme::U32(NullTheme::TextSubtle()) : NullTheme::U32(NullTheme::TextMuted());
+        const float cx = bMax.x - 14.0f, cy = (bMin.y + bMax.y) * 0.5f;
+        dl->AddLine(ImVec2(cx - 4.0f, cy - 2.0f), ImVec2(cx, cy + 2.0f), chCol, 1.4f);
+        dl->AddLine(ImVec2(cx, cy + 2.0f), ImVec2(cx + 4.0f, cy - 2.0f), chCol, 1.4f);
+
         bool changed = false;
-        if (disabled) ImGui::BeginDisabled();
-        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 5.0f));
-        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, NullTheme::kSmallRounding);
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, NullTheme::U32(NullTheme::BgInput()));
-        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, NullTheme::U32(NullTheme::BgButtonHov()));
-        ImGui::PushStyleColor(ImGuiCol_Text, NullTheme::U32(NullTheme::TextBright()));
-        ImGui::PushStyleColor(ImGuiCol_PopupBg, NullTheme::U32(NullTheme::BgCard()));
-        if (ImGui::BeginCombo((std::string("##") + id).c_str(), cur, ImGuiComboFlags_HeightLarge))
+        if (clicked) ImGui::OpenPopup(popId.c_str());
+        if (open)
         {
+            // Size the popup to the widest option (long labels such as
+            // "Free Fire MAX (Coming Soon)" must never clip), clamped to the window.
+            float maxOptW = 0.0f;
             for (int i = 0; i < optionCount; ++i)
+                maxOptW = (std::max)(maxOptW, ImGui::CalcTextSize(options[i]).x);
+            const float listW = (std::max)(boxW, (std::min)(maxOptW + 48.0f, ImGui::GetIO().DisplaySize.x - 24.0f));
+            const float listH = (std::min)(static_cast<float>(optionCount) * 27.0f + 16.0f, 236.0f);
+            float popY = bMin.y - listH - 6.0f;
+            if (popY < 8.0f) popY = (std::min)(bMax.y + 4.0f, ImGui::GetIO().DisplaySize.y - listH - 8.0f);
+            float popX = bMin.x;
+            if (popX + listW > ImGui::GetIO().DisplaySize.x - 8.0f) popX = ImGui::GetIO().DisplaySize.x - listW - 8.0f;
+            if (popX < 8.0f) popX = 8.0f;
+            ImGui::SetNextWindowPos(ImVec2(popX, popY), ImGuiCond_Always);
+            ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, 1.0f);
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(6.0f, 6.0f));
+            ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(14, 13, 16, 255));
+            ImGui::PushStyleColor(ImGuiCol_Border, NullTheme::WithAlpha(accent, 0.45f));
+            if (ImGui::BeginPopup(popId.c_str()))
             {
-                const bool sel = (i == *currentIndex);
-                if (ImGui::Selectable(options[i], sel))
+                ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(8.0f, 4.0f));
+                ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(4.0f, 2.0f));
+                ImGui::PushStyleColor(ImGuiCol_Text, NullTheme::U32(NullTheme::TextBright()));
+                ImGui::PushStyleColor(ImGuiCol_Header, NullTheme::WithAlpha(accent, 0.18f));
+                ImGui::PushStyleColor(ImGuiCol_HeaderHovered, NullTheme::WithAlpha(accent, 0.28f));
+                ImGui::PushStyleColor(ImGuiCol_HeaderActive, NullTheme::WithAlpha(accent, 0.34f));
+                ImGui::BeginChild((std::string("##ddlist_") + clean).c_str(), ImVec2(listW - 12.0f, listH - 12.0f), false);
+                for (int i = 0; i < optionCount; ++i)
                 {
-                    if (!sel) { *currentIndex = i; changed = true; }
+                    const bool sel = (i == *currentIndex);
+                    if (ImGui::Selectable(options[i], sel))
+                    {
+                        if (!sel && currentIndex) { *currentIndex = i; changed = true; }
+                        ImGui::CloseCurrentPopup();
+                    }
+                    if (sel) ImGui::SetItemDefaultFocus();
                 }
-                if (sel) ImGui::SetItemDefaultFocus();
+                ImGui::EndChild();
+                ImGui::PopStyleColor(4);
+                ImGui::PopStyleVar(2);
+                ImGui::EndPopup();
             }
-            ImGui::EndCombo();
+            ImGui::PopStyleColor(2);
+            ImGui::PopStyleVar(2);
         }
-        ImGui::PopStyleColor(4);
-        ImGui::PopStyleVar(2);
-        if (disabled) ImGui::EndDisabled();
 
         ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y + 6.0f));
         return changed && !disabled;

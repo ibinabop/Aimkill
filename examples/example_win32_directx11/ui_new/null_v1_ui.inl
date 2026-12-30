@@ -93,7 +93,7 @@ namespace NullV1
                 // Unwired combo: tag the row as MISSING on the right of the label area.
                 ImVec2 pos(x, y);
                 ImVec2 ts = ImGui::CalcTextSize("MISSING");
-                dl->AddText(ImVec2(pos.x + width - 260.0f - 14.0f - ts.x, pos.y + (38.0f - ts.y) * 0.5f), IM_COL32(190, 90, 90, 210), "MISSING");
+                dl->AddText(ImVec2(pos.x + width - 258.0f - ts.x, pos.y + (38.0f - ts.y) * 0.5f), IM_COL32(190, 90, 90, 210), "MISSING");
                 y = ImGui::GetCursorScreenPos().y;
                 break;
             }

@@ -437,7 +437,7 @@ namespace NullSim
 
     constexpr float kSidebarX = 16.0f;
     constexpr float kSidebarY = 72.0f;
-    constexpr float kSidebarW = 150.0f;
+    constexpr float kSidebarW = 172.0f; // wide enough to show "Free Fire MAX (Coming Soon)" in the selector
 
     int DrawDashboardHeader(ImDrawList* dl, NullUIState& state, const NullFonts& fonts, const ImVec4& accent)
     {
@@ -465,35 +465,35 @@ namespace NullSim
         struct SideGroup { const char* es; const char* en; const char* pt; const char* hi; const char* ar; const SideItem* items; int count; };
 
         static const SideItem kV1Principal[] = {
-            { NullDashTab::Punteria, "Punter\\303\\255a", "Aim", "Mira", "\\340\\244\\250\\340\\244\\277\\340\\244\\266\\340\\244\\276\\340\\244\\250\\340\\244\\276", "\\330\\247\\331\\204\\330\\252\\330\\265\\331\\210\\331\\212\\330\\250" },
+            { NullDashTab::Punteria, "Punter\303\255a", "Aim", "Mira", "\340\244\250\340\244\277\340\244\266\340\244\276\340\244\250\340\244\276", "\330\247\331\204\330\252\330\265\331\210\331\212\330\250" },
             { NullDashTab::Esp, "ESP", "ESP", "ESP", "ESP", "ESP" },
         };
         static const SideItem kV1Tools[] = {
-            { NullDashTab::Exploits, "Exploits", "Exploits", "Exploits", "\\340\\244\\266\\340\\245\\213\\340\\244\\267", "\\330\\247\\331\\204\\330\\247\\330\\263\\330\\252\\330\\272\\331\\204\\330\\247\\330\\261\\330\\247\\330\\252" },
-            { NullDashTab::Brutal, "Brutal", "Brutal", "Brutal", "\\340\\244\\254\\340\\245\\215\\340\\244\\260\\340\\245\\201\\340\\244\\237\\340\\244\\262", "\\330\\271\\331\\206\\331\\201" },
-            { NullDashTab::Red, "Red", "Network", "Rede", "\\340\\244\\250\\340\\245\\207\\340\\244\\237\\340\\244\\265\\340\\244\\260\\340\\245\\215\\340\\244\\225", "\\330\\247\\331\\204\\330\\264\\330\\250\\331\\203\\330\\251" },
+            { NullDashTab::Exploits, "Exploits", "Exploits", "Exploits", "\340\244\266\340\245\213\340\244\267", "\330\247\331\204\330\247\330\263\330\252\330\272\331\204\330\247\330\261\330\247\330\252" },
+            { NullDashTab::Brutal, "Brutal", "Brutal", "Brutal", "\340\244\254\340\245\215\340\244\260\340\245\201\340\244\237\340\244\262", "\330\271\331\206\331\201" },
+            { NullDashTab::Red, "Red", "Network", "Rede", "\340\244\250\340\245\207\340\244\237\340\244\265\340\244\260\340\245\215\340\244\225", "\330\247\331\204\330\264\330\250\331\203\330\251" },
             { NullDashTab::Apk, "APK", "APK", "APK", "APK", "APK" },
         };
         static const SideItem kV1System[] = {
-            { NullDashTab::Cuenta, "Cuenta", "Account", "Conta", "\\340\\244\\226\\340\\244\\276\\340\\244\\244\\340\\244\\276", "\\330\\247\\331\\204\\330\\255\\330\\263\\330\\247\\330\\250" },
-            { NullDashTab::Ajustes, "Ajustes", "Settings", "Ajustes", "\\340\\244\\270\\340\\245\\207\\340\\244\\237\\340\\244\\277\\340\\244\\202\\340\\244\\227", "\\330\\247\\331\\204\\330\\245\\330\\271\\330\\257\\330\\247\\330\\257\\330\\247\\330\\252" },
-            { NullDashTab::Interfaz, "Interfaz", "Interface", "Interface", "\\340\\244\\207\\340\\240\\245\\340\\244\\237\\340\\244\\260\\340\\244\\253\\340\\245\\207\\340\\244\\270", "\\330\\247\\331\\204\\331\\210\\330\\247\\330\\254\\331\\207\\330\\251" },
-            { NullDashTab::Teclas, "Teclas", "Keys", "Teclas", "\\340\\244\\225\\340\\245\\201\\340\\244\\202\\340\\244\\234\\340\\244\\277\\340\\244\\257\\340\\244\\276\\340\\244\\201", "\\330\\247\\331\\204\\331\\205\\331\\201\\330\\252\\330\\247\\330\\255" },
+            { NullDashTab::Cuenta, "Cuenta", "Account", "Conta", "\340\244\226\340\244\276\340\244\244\340\244\276", "\330\247\331\204\330\255\330\263\330\247\330\250" },
+            { NullDashTab::Ajustes, "Ajustes", "Settings", "Ajustes", "\340\244\270\340\245\207\340\244\237\340\244\277\340\244\202\340\244\227", "\330\247\331\204\330\245\330\271\330\257\330\247\330\257\330\247\330\252" },
+            { NullDashTab::Interfaz, "Interfaz", "Interface", "Interface", "\340\244\207\340\240\245\340\244\237\340\244\260\340\244\253\340\245\207\340\244\270", "\330\247\331\204\331\210\330\247\330\254\331\207\330\251" },
+            { NullDashTab::Teclas, "Teclas", "Keys", "Teclas", "\340\244\225\340\245\201\340\244\202\340\244\234\340\244\277\340\244\257\340\244\276\340\244\201", "\330\247\331\204\331\205\331\201\330\252\330\247\330\255" },
         };
         static const SideItem kAkGeneral[] = {
-            { NullDashTab::Setup, "Conexi\\303\\263n", "Setup", "Conex\\303\\243o", "\\340\\244\\225\\340\\244\\250\\340\\245\\207\\340\\244\\225\\340\\245\\215\\340\\244\\266\\340\\244\\250", "\\330\\247\\331\\204\\330\\247\\330\\252\\330\\265\\330\\247\\331\\204" },
-            { NullDashTab::Combat, "Combate", "Combat", "Combate", "\\340\\244\\257\\340\\245\\201\\340\\244\\246\\340\\245\\215\\340\\244\\247", "\\330\\247\\331\\204\\331\\202\\330\\252\\330\\247\\331\\204" },
-            { NullDashTab::Vision, "Visi\\303\\263n", "Vision", "Vis\\303\\243o", "\\340\\244\\246\\340\\245\\203\\340\\244\\267\\340\\245\\215\\340\\244\\237\\340\\244\\277", "\\330\\247\\331\\204\\330\\261\\330\\244\\331\\212\\330\\251" },
-            { NullDashTab::Brutal, "Brutal", "Brutal", "Brutal", "\\340\\244\\254\\340\\245\\215\\340\\244\\260\\340\\245\\201\\340\\244\\237\\340\\244\\262", "\\330\\271\\331\\206\\331\\201" },
+            { NullDashTab::Setup, "Conexi\303\263n", "Setup", "Conex\303\243o", "\340\244\225\340\244\250\340\245\207\340\244\225\340\245\215\340\244\266\340\244\250", "\330\247\331\204\330\247\330\252\330\265\330\247\331\204" },
+            { NullDashTab::Combat, "Combate", "Combat", "Combate", "\340\244\257\340\245\201\340\244\246\340\245\215\340\244\247", "\330\247\331\204\331\202\330\252\330\247\331\204" },
+            { NullDashTab::Vision, "Visi\303\263n", "Vision", "Vis\303\243o", "\340\244\246\340\245\203\340\244\267\340\245\215\340\244\237\340\244\277", "\330\247\331\204\330\261\330\244\331\212\330\251" },
+            { NullDashTab::Brutal, "Brutal", "Brutal", "Brutal", "\340\244\254\340\245\215\340\244\260\340\245\201\340\244\237\340\244\262", "\330\271\331\206\331\201" },
             { NullDashTab::Apk, "APK", "APK", "APK", "APK", "APK" },
-            { NullDashTab::Gear, "Ajustes", "Gear", "Ajustes", "\\340\\244\\270\\340\\245\\207\\340\\244\\237\\340\\244\\277\\340\\244\\202\\340\\244\\227", "\\330\\247\\331\\204\\330\\245\\330\\271\\330\\257\\330\\247\\330\\257\\330\\247\\330\\252" },
+            { NullDashTab::Gear, "Ajustes", "Gear", "Ajustes", "\340\244\270\340\245\207\340\244\237\340\244\277\340\244\202\340\244\227", "\330\247\331\204\330\245\330\271\330\257\330\247\330\257\330\247\330\252" },
         };
 
         static const char* kGrpEs[] = { "PRINCIPAL", "HERRAMIENTAS", "SISTEMA" };
         static const char* kGrpEn[] = { "MAIN", "TOOLS", "SYSTEM" };
         static const char* kGrpPt[] = { "PRINCIPAL", "FERRAMENTAS", "SISTEMA" };
-        static const char* kGrpHi[] = { "\\340\\244\\256\\340\\245\\201\\340\\244\\226\\340\\245\\215\\340\\244\\257", "\\340\\244\\211\\340\\244\\252\\340\\244\\225\\340\\244\\260\\340\\243\\244", "\\340\\244\\270\\340\\244\\277\\340\\244\\270\\340\\245\\215\\340\\244\\237\\340\\244\\256" };
-        static const char* kGrpAr[] = { "\\330\\247\\331\\204\\330\\261\\330\\246\\331\\212\\330\\263\\331\\212", "\\330\\247\\331\\204\\330\\243\\330\\257\\331\\210\\330\\247\\330\\252", "\\330\\247\\331\\204\\331\\206\\330\\270\\330\\247\\331\\205" };
+        static const char* kGrpHi[] = { "\340\244\256\340\245\201\340\244\226\340\245\215\340\244\257", "\340\244\211\340\244\252\340\244\225\340\244\260\340\243\244", "\340\244\270\340\244\277\340\244\270\340\245\215\340\244\237\340\244\256" };
+        static const char* kGrpAr[] = { "\330\247\331\204\330\261\330\246\331\212\330\263\331\212", "\330\247\331\204\330\243\330\257\331\210\330\247\330\252", "\330\247\331\204\331\206\330\270\330\247\331\205" };
 
         SideGroup groups[3];
         int groupCount = 0;
@@ -520,17 +520,17 @@ namespace NullSim
                 }
                 static SideItem kAkGeneralLimited[6];
                 for (int i = 0; i < keptCount; ++i) kAkGeneralLimited[i] = kept[i];
-                groups[0] = { "GENERAL", "GENERAL", "GERAL", "\\340\\244\\270\\340\\244\\276\\340\\244\\256\\340\\244\\276\\340\\244\\250\\340\\245\\215\\340\\244\\257", "\\330\\247\\331\\204\\330\\271\\330\\247\\331\\205", kAkGeneralLimited, keptCount };
+                groups[0] = { "GENERAL", "GENERAL", "GERAL", "\340\244\270\340\244\276\340\244\256\340\244\276\340\244\250\340\245\215\340\244\257", "\330\247\331\204\330\271\330\247\331\205", kAkGeneralLimited, keptCount };
             }
             else
             {
-                groups[0] = { "GENERAL", "GENERAL", "GERAL", "\\340\\244\\270\\340\\244\\276\\340\\244\\256\\340\\244\\276\\340\\244\\250\\340\\245\\215\\340\\244\\257", "\\330\\247\\331\\204\\330\\271\\330\\247\\331\\205", kAkGeneral, 6 };
+                groups[0] = { "GENERAL", "GENERAL", "GERAL", "\340\244\270\340\244\276\340\244\256\340\244\276\340\244\250\340\245\215\340\244\257", "\330\247\331\204\330\271\330\247\331\205", kAkGeneral, 6 };
             }
             groupCount = 1;
         }
 
         float ty = kSidebarY + 10.0f;
-        const float itemH = 30.0f;
+        const float itemH = 27.0f;
         const float itemX = kSidebarX + 8.0f;
         const float itemW = kSidebarW - 16.0f;
         ImFont* boldF = fonts.bold ? fonts.bold : ImGui::GetFont();
@@ -540,8 +540,8 @@ namespace NullSim
         {
             const SideGroup& grp = groups[g];
             const char* cap = LangPick(state, grp.es, grp.en, grp.pt, grp.hi, grp.ar);
-            dl->AddText(ImVec2(itemX + 4.0f, ty + 2.0f), NullTheme::U32(NullTheme::TextSubtle()), cap);
-            ty += 20.0f;
+            dl->AddText(ImVec2(itemX + 4.0f, ty + 1.0f), NullTheme::U32(NullTheme::TextSubtle()), cap);
+            ty += 18.0f;
 
             for (int i = 0; i < grp.count; ++i)
             {
@@ -571,9 +571,9 @@ namespace NullSim
                 ImVec2 lSz = ImGui::CalcTextSize(lbl);
                 dl->AddText(ImVec2(tMin.x + 14.0f, tMin.y + (itemH - lSz.y) * 0.5f), col, lbl);
 
-                ty += itemH + 3.0f;
+                ty += itemH + 2.0f;
             }
-            ty += 8.0f;
+            ty += 6.0f;
         }
         ImGui::PopFont();
 
@@ -584,43 +584,30 @@ namespace NullSim
             "Free Fire India",
             "Free Fire MAX (Coming Soon)"
         };
-        const int curTarget = static_cast<int>(NullOffsets::ActiveTarget());
-        const float ddW = kSidebarW - 20.0f;
+        int curTarget = static_cast<int>(NullOffsets::ActiveTarget());
+        if (curTarget < 0 || curTarget > 3) curTarget = 0;
+        const float ddW = kSidebarW - 14.0f;
         const float ddY = kSidebarY + sbH - 42.0f;
+        dl->AddText(ImVec2(kSidebarX + 12.0f, ddY - 18.0f), NullTheme::U32(NullTheme::TextSubtle()), "CONNECT LIB");
+
+        // Real clickable dropdown (ImGui popup + Selectable): no label, full-width box.
         ImGui::SetCursorScreenPos(ImVec2(kSidebarX + 10.0f, ddY));
-        ImGui::SetNextItemWidth(ddW);
-        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(8.0f, 6.0f));
-        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, NullTheme::U32(NullTheme::BgInput()));
-        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, NullTheme::U32(NullTheme::BgButtonHov()));
-        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, NullTheme::U32(NullTheme::BgButtonHov()));
-        ImGui::PushStyleColor(ImGuiCol_PopupBg, NullTheme::U32(NullTheme::BgCard()));
-        ImGui::PushStyleColor(ImGuiCol_Text, NullTheme::U32(NullTheme::TextBright()));
-        if (ImGui::BeginCombo("##lx_target_combo", kTargetLabels[curTarget < 0 || curTarget > 3 ? 0 : curTarget], ImGuiComboFlags_HeightLarge))
+        const int prevTarget = curTarget;
+        NullWidgets::DropdownRow("##lx_target_combo", "", kTargetLabels, 4, &curTarget, accent, ddW, false);
+        if (curTarget != prevTarget)
         {
-            for (int i = 0; i < 4; ++i)
+            const NullOffsets::TargetId nid = static_cast<NullOffsets::TargetId>(curTarget);
+            NullOffsets::ActiveTarget() = nid;
+            NullOffsets::ApplyTarget(nid);
+            if (nid == NullOffsets::TargetId::FF_V7A)
             {
-                const bool sel = (i == curTarget);
-                if (ImGui::Selectable(kTargetLabels[i], sel) && !sel)
-                {
-                    const NullOffsets::TargetId nid = static_cast<NullOffsets::TargetId>(i);
-                    NullOffsets::ActiveTarget() = nid;
-                    NullOffsets::ApplyTarget(nid);
-                    if (nid == NullOffsets::TargetId::FF_V7A)
-                    {
-                        if (!IsV1Tab(state.tab)) state.tab = NullDashTab::Punteria;
-                    }
-                    else
-                    {
-                        if (IsV1Tab(state.tab)) state.tab = NullDashTab::Setup;
-                    }
-                }
-                if (sel) ImGui::SetItemDefaultFocus();
+                if (!IsV1Tab(state.tab)) state.tab = NullDashTab::Punteria;
             }
-            ImGui::EndCombo();
+            else
+            {
+                if (IsV1Tab(state.tab)) state.tab = NullDashTab::Setup;
+            }
         }
-        ImGui::PopStyleColor(5);
-        ImGui::PopStyleVar(2);
 
         // Vertical separation between sidebar and content pane
         dl->AddLine(ImVec2(kSidebarX + kSidebarW + 10.0f, kSidebarY), ImVec2(kSidebarX + kSidebarW + 10.0f, winH - 18.0f),
@@ -635,20 +622,15 @@ namespace NullSim
         const float winH = static_cast<float>(NullTheme::kWinHeight);
         ImFont* regF = fonts.regular ? fonts.regular : ImGui::GetFont();
 
+        // Task 5: strict clean UI - no permanent decorative/meta footer text.
+        // Only a transient functional message (e.g. target unavailable) is shown,
+        // inside the content pane so it never overlaps the sidebar.
         if (state.toastTimer > 0.0f && !state.toastText.empty())
         {
             float a = (std::min)(1.0f, state.toastTimer);
-            dl->AddRectFilled(ImVec2(32.0f, winH - 32.0f), ImVec2(34.0f, winH - 16.0f), NullTheme::WithAlpha(accent, a));
-            dl->AddText(regF, 12.5f, ImVec2(42.0f, winH - 31.0f),
+            dl->AddRectFilled(ImVec2(208.0f, winH - 30.0f), ImVec2(210.5f, winH - 16.0f), NullTheme::WithAlpha(accent, a));
+            dl->AddText(regF, 12.5f, ImVec2(218.0f, winH - 29.0f),
                         IM_COL32(230, 230, 236, static_cast<int>(a * 235.0f)), state.toastText.c_str());
-        }
-        else
-        {
-            ImFont* boldF = fonts.bold ? fonts.bold : regF;
-            dl->AddRectFilled(ImVec2(32.0f, winH - 30.0f), ImVec2(34.5f, winH - 16.0f), NullTheme::U32(accent));
-            dl->AddText(boldF, 12.5f, ImVec2(42.0f, winH - 30.0f),
-                        NullTheme::U32(accent),
-                        "NULL");
         }
 
         // Thin accent outer border (curved to match the rounded main window)

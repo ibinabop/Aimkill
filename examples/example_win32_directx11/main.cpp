@@ -719,6 +719,25 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         const char* jpSmPath  = "C:\\Windows\\Fonts\\YuGothM.ttc";
 
         g_nullFonts.regular = NullFontExistsA(regPath)   ? io.Fonts->AddFontFromFileTTF(regPath, 14.0f)  : io.Fonts->AddFontDefault();
+        // Task 5: merge Devanagari (Hindi) and Arabic glyphs into the main UI font so the
+        // language selector labels and the localized sidebar render instead of '?' boxes.
+        // MergeMode appends glyphs to the font added immediately above (regular).
+        {
+            static ImWchar devanagariRanges[] = { 0x0900, 0x097F, 0 };
+            static ImWchar arabicRanges[]     = { 0x0600, 0x06FF, 0x0750, 0x077F, 0 };
+            const char* nirmalaPath = "C:\\Windows\\Fonts\\Nirmala.ttc";
+            const char* arabicPath  = "C:\\Windows\\Fonts\\tahoma.ttf";
+            if (NullFontExistsA(nirmalaPath)) {
+                ImFontConfig mergeHi;
+                mergeHi.MergeMode = true;
+                io.Fonts->AddFontFromFileTTF(nirmalaPath, 14.0f, &mergeHi, devanagariRanges);
+            }
+            if (NullFontExistsA(arabicPath)) {
+                ImFontConfig mergeAr;
+                mergeAr.MergeMode = true;
+                io.Fonts->AddFontFromFileTTF(arabicPath, 14.0f, &mergeAr, arabicRanges);
+            }
+        }
         g_nullFonts.bold    = NullFontExistsA(boldPath)  ? io.Fonts->AddFontFromFileTTF(boldPath, 14.0f) : g_nullFonts.regular;
         g_nullFonts.heading = NullFontExistsA(headPath)  ? io.Fonts->AddFontFromFileTTF(headPath, 26.0f) : g_nullFonts.bold;
         g_nullFonts.brand   = NullFontExistsA(brandPath) ? io.Fonts->AddFontFromFileTTF(brandPath, 42.0f) : g_nullFonts.heading;
