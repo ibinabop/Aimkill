@@ -6,6 +6,8 @@ P_NV1 = r"C:\Users\NULL\Desktop\Inspection\NULL\dll\EspLines\Offsets.hpp"
 P_OFF = r"C:\Users\NULL\Desktop\Offsets\Offsets.hpp"
 P_OB56 = r"C:\Users\NULL\Desktop\Inspection\Full Dump Ob56\Offset.hpp"
 P_AIM = r"C:\Users\NULL\Desktop\New offsets\Aimkill_Full_Method_by NULL\AimkillOffsets.hpp"
+P_INT = r"C:\Users\NULL\Desktop\Inspection\INTERNAL\example_win32_directx11\EspLines\Offsets.hpp"
+P_KRIS = r"C:\Users\NULL\Desktop\Offsets.cs"
 
 def parse_offsets(path):
     main={}; bones={}; scope=None
@@ -34,6 +36,14 @@ def resolve(fields):
     for k in fields: vals[k]=ev(fields[k])
     return vals
 
+def parse_cs(path):
+    main={}
+    for raw in pathlib.Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
+        line=raw.split('//')[0].strip()
+        m=re.match(r'^(?:public|internal)\s+(?:static\s+)?const\s+uint\s+(\w+)\s*=\s*([^;]+);', line)
+        if m: main[m.group(1)]=m.group(2).strip()
+    return main
+
 cur_m, cur_b = parse_offsets(P_CUR)
 cur_mv, cur_bv = resolve(cur_m), resolve(cur_b)
 nv_m, nv_b = parse_offsets(P_NV1)
@@ -42,6 +52,10 @@ off_m, off_b = parse_offsets(P_OFF)
 off_mv, off_bv = resolve(off_m), resolve(off_b)
 ob_m, ob_b = parse_offsets(P_OB56)
 ob_mv, ob_bv = resolve(ob_m), resolve(ob_b)
+int_m, int_b = parse_offsets(P_INT)
+int_mv, int_bv = resolve(int_m), resolve(int_b)
+kris_m = parse_cs(P_KRIS)
+kris_mv = resolve(kris_m)
 
 # --- AIMKILL_OFFSETS ProfileOffsets kDefault / kFFIndia ---
 aim_text = pathlib.Path(P_AIM).read_text(encoding="utf-8", errors="replace")
@@ -85,20 +99,49 @@ v7a_aliases = {
  'BuffAmmo':'BuffAmmo', 'InfiniteIceWall':'InfiniteIceWall', 'Player_LevelPtr':'LevelUp', 'm_LookAtComponent':'m_LookAtComponent',
  'selectedPos':'selectedPos',
 }
-# Only allow aliases from the source whose anchor matches (NULL_V1 primary, then OFFSETS_DIR / OB56 if same anchor)
+# Only allow aliases from the source whose anchor matches (NULL_V1 primary, then OFFSETS_DIR / OB56 if same anchor).
+# AIMKILL_OFFSETS kDefault/kFFNormal is a different build (InitBase 0x0A3E6EF4 vs the OB56 1.135.1 anchor
+# 0xA150120 shared by NULL_V1 / OFFSETS_DIR / DUMP_OB56), so its module-anchored fields are never mixed into FF_V7A.
+# It is still a v7a source (per the mandatory source list): it is the last-resort fill for build-independent
+# class-relative fields that the anchored sources do not define (GameVarRotSensMin/Max, GameVarAimRotSensMin/Max).
+AIM_V7A_ANCHORED = {'InitBase', 'InitBase2', 'GameVarDefTypeInfo', 'WardrobeClass', 'WardrobeClass2'}
+v7a_aim_aliases = {'m_IsAuxAiming': 'IsAuxAiming', 'm_NeedLerpAuxAiming': 'NeedLerpAuxAiming'}
+# NULL_V1 values that independent post-18/12 OB56 (1.135.1) sources contradict (2+ agree):
+#   INTERNAL "FF NORMAL - OB56 ARM32" (synced against authoritative Updates OFFESETS.cpp),
+#   OFFSETS_DIR defaults + OFFSET_MAP.txt (FF TH 2.136.1 dump), KRISHU_X_CHEATS Offsets.cs,
+#   DUMP_OB56 where present. These are class-relative layout fields of the live OB56 build.
+v7a_corrections = {
+    'TeamModeID':           (0x294, 'INTERNAL+OFFSETS_DIR'),
+    'm_PlayerID':           (0x268, 'INTERNAL+OFFSETS_DIR+KRIS'),
+    'PlayerID':             (0x268, 'INTERNAL+KRIS'),
+    'LocalPlayerAttributes':(0x540, 'INTERNAL+KRIS+DUMP_OB56.PlayerAttributes'),
+    'Weapon_IsSighting':    (0x5CC, 'INTERNAL+OFFSETS_DIR+KRIS (sAim1)'),
+    'm_EAimAssit':          (0x4A4, 'INTERNAL+OFFSET_MAP (m_AimAssist)'),
+}
 def v7a_field(name):
+    if name in v7a_corrections:
+        v, s = v7a_corrections[name]
+        return v, s
     if name in nv_mv: return nv_mv[name], 'NULL_V1'
     if name in off_mv: return off_mv[name], 'OFFSETS_DIR'
     if name in ob_mv: return ob_mv[name], 'DUMP_OB56'
+    if int_mv.get(name): return int_mv[name], 'INTERNAL_OB56'
+    if kris_mv.get(name): return kris_mv[name], 'KRIS_OB56'
     al = v7a_aliases.get(name)
     if al:
         if al in nv_mv: return nv_mv[al], 'NULL_V1.'+al
         if al in off_mv: return off_mv[al], 'OFFSETS_DIR.'+al
+        if int_mv.get(al): return int_mv[al], 'INTERNAL_OB56.'+al
+    if name not in AIM_V7A_ANCHORED:
+        if name in aim_default and name != 'packageName': return aim_default[name], 'AIMKILL_OFFSETS.kDefault'
+        al2 = v7a_aim_aliases.get(name)
+        if al2 and al2 in aim_default: return aim_default[al2], 'AIMKILL_OFFSETS.kDefault.'+al2
     return None, None
 def v7a_bone(name):
     if name in nv_bv: return nv_bv[name], 'NULL_V1'
     if name in off_bv: return off_bv[name], 'OFFSETS_DIR'
     if name in ob_bv: return ob_bv[name], 'DUMP_OB56'
+    if int_bv.get(name): return int_bv[name], 'INTERNAL_OB56'
     return None, None
 
 # --- FF_INDIA: AIMKILL_OFFSETS kFFIndia ---
@@ -160,18 +203,29 @@ A("//   1. NULL_V1         : " + P_NV1)
 A("//   2. OFFSETS_DIR     : " + P_OFF)
 A("//   3. DUMP_OB56       : " + P_OB56 + " (classes in dump.cs)")
 A("//   4. AIMKILL_OFFSETS : " + P_AIM)
+A("//   Extra v7a corroboration (post-18/12 OB56 1.135.1, anchor 0xA150120 / 0xA3E7334):")
+A("//   5. INTERNAL_OB56   : " + P_INT)
+A("//   6. KRIS_OB56       : " + P_KRIS)
 A("//")
 A("// Target sources:")
-A("//   Free Fire v7a        : NULL_V1 primary (InitBase 0xA150120 / GameFacade 0xA3E7334); gaps filled from")
-A("//                          OFFSETS_DIR global defaults and DUMP_OB56 when their anchor matches.")
-A("//                          AIMKILL_OFFSETS kDefault was cross-checked but its anchor (0x0A3E6EF4) is a")
-A("//                          different build, so its values are NOT mixed into FF_V7A.")
+A("//   Free Fire v7a        : NULL_V1 primary (InitBase 0xA150120 / GameFacade 0xA3E7334, OB56 1.135.1); gaps filled")
+A("//                          from OFFSETS_DIR global defaults and DUMP_OB56, whose anchors match (0xA150120).")
+A("//                          AIMKILL_OFFSETS kDefault/kFFNormal is the fourth v7a source: it is the last-resort fill")
+A("//                          for build-independent fields the anchored sources do not define. Its module-anchored")
+A("//                          values are for a different build (InitBase 0x0A3E6EF4) and are never mixed into FF_V7A.")
+A("//                          Conflicts vs NULL_V1 resolved only where 2+ independent OB56 sources agree (v7a_corrections):")
+A("//                          TeamModeID 0x294, m_PlayerID/PlayerID 0x268, LocalPlayerAttributes 0x540,")
+A("//                          Weapon_IsSighting 0x5CC, m_EAimAssit 0x4A4. GameVarDefTypeInfo stays MISSING (only a")
+A("//                          module-RVA value exists in the other-build profile, 0x0 in KRIS).")
 A("//   Free Fire Play Store : no arm64-v8a offsets exist in any of the four sources -> every kernel field MISSING.")
 A("//                          Pattern aimbot only (AimHexAll.hpp CFG_V8A = 'ffv8a').")
 A("//   Free Fire India      : AIMKILL_OFFSETS kFFIndia (com.garena.game.ffi; kDefault with India package).")
 A("//                          OFFSETS_DIR has no India branch (ApplyProfile index 1 falls back to global).")
-A("//   Free Fire MAX        : existing Aimkill EspLines/Offsets.hpp snapshot (InitBase 0xA278514, GameFacade 0xA0A5BC344).")
-A("//                          OFFSETS_DIR profile 3 uses InitBase 0xA27CC8C; existing Aimkill values are preserved per spec.")
+A("//   Free Fire MAX        : existing Aimkill EspLines/Offsets.hpp snapshot (18/12 OB56 v7a; InitBase 0xA278514,")
+A("//                          GameFacade 0xA0A5BC344; byte-identical to aimax LINOX 18/12 and Downloads Offsets.cs anchor).")
+A("//                          OFFSETS_DIR profile 3 uses 0xA27CC8C, AIMKILL kFFMax uses 0xA51995C; those builds'")
+A("//                          values are NOT merged. Downloads Offsets.cs (29/12) reports different class-relative")
+A("//                          values for the same 0xA278514 anchor; MAX is Coming Soon, so conflicts stay unmerged.")
 A("//                          FF_MAX_V8A/X86 offset dumps are not present in any source (only AOB patterns 'ffmv8a' / 'ffmx86').")
 A("//")
 A("#pragma once")

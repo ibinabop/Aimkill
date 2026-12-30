@@ -952,6 +952,23 @@ namespace NullWidgets
         DrawMissingDot(dl, ImVec2(maxPos.x - rightInset - 4.0f, (pos.y + maxPos.y) * 0.5f));
     }
 
+    // Square check box (not a pill toggle) drawn over the real ImGui::Checkbox hit rect.
+    static void DrawSquareCheck(ImDrawList* dl, ImVec2 pos, float h, bool active, const ImVec4& accent)
+    {
+        const float s = 18.0f;
+        ImVec2 p0(pos.x + 12.0f, pos.y + (h - s) * 0.5f);
+        ImVec2 p1(p0.x + s, p0.y + s);
+        dl->AddRectFilled(p0, p1, active ? NullTheme::WithAlpha(accent, 0.92f) : IM_COL32(16, 34, 28, 230), 4.0f);
+        dl->AddRect(p0, p1, active ? NullTheme::U32(accent) : IM_COL32(150, 220, 185, 90), 4.0f, 0, 1.2f);
+        if (active)
+        {
+            const ImU32 tick = IM_COL32(10, 30, 22, 255);
+            ImVec2 c1(p0.x + 4.2f, p0.y + 9.2f), c2(p0.x + 7.6f, p0.y + 12.8f), c3(p0.x + 13.8f, p0.y + 5.2f);
+            dl->AddLine(c1, c2, tick, 2.0f);
+            dl->AddLine(c2, c3, tick, 2.0f);
+        }
+    }
+
     bool CheckRow(const char* id, const char* label, bool* value, const ImVec4& accent, float width,
                   bool disabled, const char* disabledTag)
     {
@@ -967,14 +984,14 @@ namespace NullWidgets
         const bool active = !disabled && value && *value;
         DrawGlass(dl, pos, maxPos, NullTheme::kPanelRounding, accent, rowHov, active, (std::string("chk") + id).c_str());
 
-        dl->AddText(ImVec2(pos.x + 58.0f, pos.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
+        dl->AddText(ImVec2(pos.x + 40.0f, pos.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
                     disabled ? NullTheme::U32(NullTheme::TextSubtle())
                              : (active ? NullTheme::U32(accent) : NullTheme::U32(NullTheme::TextBright())), label);
         if (disabled) DrawDisabledTag(dl, disabledTag, pos, maxPos);
 
         // 1) Real ImGui::Checkbox at the left of the row (first interactive item).
-        //    Its square frame is rendered transparent; the animated pill below is
-        //    drawn over the same hit rect so interaction stays a genuine Checkbox.
+        //    Its frame is transparent; the square check box is drawn over the same
+        //    hit rect so interaction stays a genuine ImGui::Checkbox.
         ImGui::SetCursorScreenPos(ImVec2(pos.x + 12.0f, pos.y + (h - 18.0f) * 0.5f));
         if (disabled) ImGui::BeginDisabled();
         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f, 2.0f));
@@ -988,16 +1005,15 @@ namespace NullWidgets
         ImGui::PopStyleColor(5);
         ImGui::PopStyleVar(2);
         if (disabled) ImGui::EndDisabled();
-        DrawPillToggle(dl, ImVec2(pos.x + 50.0f, pos.y), h, active, accent,
-                       ImGui::GetID((HiddenId(id) + "_pill").c_str()));
+        DrawSquareCheck(dl, pos, h, active, accent);
 
         // 2) Clicking the label area toggles the same value (non-overlapping rect).
         if (!disabled && value)
         {
             std::string lid = HiddenId(id);
             lid.erase(0, 2);
-            ImGui::SetCursorScreenPos(ImVec2(pos.x + 54.0f, pos.y));
-            ImGui::InvisibleButton((std::string("##lbl_") + lid).c_str(), ImVec2((std::max)(1.0f, width - 58.0f), h));
+            ImGui::SetCursorScreenPos(ImVec2(pos.x + 38.0f, pos.y));
+            ImGui::InvisibleButton((std::string("##lbl_") + lid).c_str(), ImVec2((std::max)(1.0f, width - 40.0f), h));
             if (ImGui::IsItemClicked())
             {
                 *value = !*value;
