@@ -903,14 +903,17 @@
                 { "##lx_p_frev",   "Fast Revive",          []() { Memory.FastRevive(); } },
                 { "##lx_p_fmed",   "Fast Medkit",          []() { Memory.FastMedkit(); } },
             };
-            for (const PatchBtn& pb : kPatches)
+            static bool s_patchOn[sizeof(kPatches) / sizeof(kPatches[0])] = {};
+            for (size_t pi = 0; pi < sizeof(kPatches) / sizeof(kPatches[0]); ++pi)
             {
-                if (NullWidgets::ActionButton(pb.id, pb.label, accent, ImVec2(colW, 30.0f), false))
+                const PatchBtn& pb = kPatches[pi];
+                ImGui::SetCursorScreenPos(ImVec2(col2X, ImGui::GetCursorScreenPos().y));
+                if (NullWidgets::CheckRow(pb.id, pb.label, &s_patchOn[pi], accent, colW, false, nullptr) && s_patchOn[pi])
                 {
+                    // One-shot memory patch: runs on the rising edge (re-toggle to re-apply).
                     void (*fn)() = pb.fn;
                     std::thread([fn]() { fn(); }).detach();
                 }
-                ImGui::SetCursorScreenPos(ImVec2(col2X, ImGui::GetCursorScreenPos().y));
             }
         }
         // -----------------------------------------------------------------

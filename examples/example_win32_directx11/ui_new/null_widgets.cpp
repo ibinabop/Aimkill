@@ -512,6 +512,8 @@ namespace NullWidgets
         return action;
     }
 
+    static void DrawSquareCheck(ImDrawList* dl, ImVec2 pos, float h, bool active, const ImVec4& accent);
+
     bool ToggleRow(const char* id, const char* label, bool* value, const ImVec4& accent,
                    float width, const char* badgeText, float* color4, bool forceActiveBorder,
                    NullUIState* state, int* keybindSlot, bool alwaysShowKeyBadge)
@@ -584,13 +586,20 @@ namespace NullWidgets
         }
 
         const bool active = *value || forceActiveBorder || isRebinding;
-        DrawGlass(dl, pos, maxPos, NullTheme::kPanelRounding, accent, hovered, active && (*value || isRebinding), (std::string("tg") + id).c_str());
-        if (forceActiveBorder && !*value && !isRebinding)
-            dl->AddRect(pos, maxPos, NullTheme::WithAlpha(accent, 0.55f), NullTheme::kPanelRounding, 0, 1.0f);
+        // Flat grouped list row: no per-row card/grid outline. Active rows get a faint blue tint.
+        if (active)
+            dl->AddRectFilled(pos, maxPos, IM_COL32(59, 130, 246, 30));
+        else if (hovered)
+            dl->AddRectFilled(pos, maxPos, IM_COL32(255, 255, 255, 10));
+        if (active)
+            dl->AddRect(pos, maxPos, IM_COL32(96, 165, 250, 90), 0.0f, 0, 1.0f);
 
-        ImU32 textCol = (*value || forceActiveBorder || isRebinding) ? NullTheme::U32(accent) : NullTheme::U32(NullTheme::TextBright());
+        // Square check box on the left side of the row.
+        DrawSquareCheck(dl, ImVec2(pos.x, pos.y), h, (*value || isRebinding), accent);
+
+        ImU32 textCol = (*value || forceActiveBorder || isRebinding) ? NullTheme::U32(NullTheme::TextBright()) : NullTheme::U32(NullTheme::TextBright());
         ImVec2 textSz = ImGui::CalcTextSize(label);
-        dl->AddText(ImVec2(pos.x + 14.0f, pos.y + (h - textSz.y) * 0.5f), textCol, label);
+        dl->AddText(ImVec2(pos.x + 46.0f, pos.y + (h - textSz.y) * 0.5f), textCol, label);
 
         if (activeBadge && activeBadge[0] != '\0')
         {
@@ -617,10 +626,7 @@ namespace NullWidgets
             }
         }
 
-        DrawPillToggle(dl, ImVec2(maxPos.x - 14.0f, pos.y), h, *value, accent,
-                       ImGui::GetID((HiddenId(id) + "_pill").c_str()));
-
-        ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y + 6.0f));
+        ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y));
         return changed;
     }
 
@@ -982,9 +988,15 @@ namespace NullWidgets
         const bool rowHov = !disabled && ImGui::IsMouseHoveringRect(pos, maxPos, false) &&
                             ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
         const bool active = !disabled && value && *value;
-        DrawGlass(dl, pos, maxPos, NullTheme::kPanelRounding, accent, rowHov, active, (std::string("chk") + id).c_str());
+        // Flat grouped list row (no per-row card outline); on = faint blue highlight.
+        if (active)
+            dl->AddRectFilled(pos, maxPos, IM_COL32(59, 130, 246, 30));
+        else if (rowHov)
+            dl->AddRectFilled(pos, maxPos, IM_COL32(255, 255, 255, 10));
+        if (active)
+            dl->AddRect(pos, maxPos, IM_COL32(96, 165, 250, 90), 0.0f, 0, 1.0f);
 
-        dl->AddText(ImVec2(pos.x + 40.0f, pos.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
+        dl->AddText(ImVec2(pos.x + 44.0f, pos.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
                     disabled ? NullTheme::U32(NullTheme::TextSubtle())
                              : (active ? NullTheme::U32(accent) : NullTheme::U32(NullTheme::TextBright())), label);
         if (disabled) DrawDisabledTag(dl, disabledTag, pos, maxPos);
@@ -1021,7 +1033,7 @@ namespace NullWidgets
             }
         }
 
-        ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y + 6.0f));
+        ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y));
         return changed && !disabled;
     }
 
@@ -1037,7 +1049,10 @@ namespace NullWidgets
         const bool rowHov = !disabled && ImGui::IsMouseHoveringRect(pos, maxPos, false) &&
                             ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
         const bool rowActive = !disabled && ImGui::IsMouseDown(ImGuiMouseButton_Left) && rowHov;
-        DrawGlass(dl, pos, maxPos, NullTheme::kPanelRounding, accent, rowHov, rowActive, (std::string("sld") + id).c_str());
+        if (rowActive)
+            dl->AddRectFilled(pos, maxPos, IM_COL32(59, 130, 246, 24));
+        else if (rowHov)
+            dl->AddRectFilled(pos, maxPos, IM_COL32(255, 255, 255, 9));
 
         dl->AddText(ImVec2(pos.x + 14.0f, pos.y + 5.0f),
                     disabled ? NullTheme::U32(NullTheme::TextSubtle()) : NullTheme::U32(NullTheme::TextBright()), label);
@@ -1074,7 +1089,7 @@ namespace NullWidgets
         ImGui::PopStyleVar(3);
         if (disabled) ImGui::EndDisabled();
 
-        ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y + 6.0f));
+        ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y));
         return changed && !disabled;
     }
 
@@ -1118,9 +1133,12 @@ namespace NullWidgets
 
         const bool open = !disabled && ImGui::IsPopupOpen(popId.c_str());
 
-        DrawGlass(dl, pos, maxPos, NullTheme::kPanelRounding, accent, hovered, open, (std::string("dd") + clean).c_str());
         if (open)
-            dl->AddRect(pos, maxPos, NullTheme::WithAlpha(accent, 0.9f), NullTheme::kPanelRounding, 0, 1.0f);
+            dl->AddRectFilled(pos, maxPos, IM_COL32(59, 130, 246, 28));
+        else if (hovered)
+            dl->AddRectFilled(pos, maxPos, IM_COL32(255, 255, 255, 9));
+        if (open)
+            dl->AddRect(pos, maxPos, IM_COL32(96, 165, 250, 110), 0.0f, 0, 1.0f);
         const bool hasLabel = (label && label[0] != '\0');
         if (hasLabel)
         {
@@ -1206,7 +1224,7 @@ namespace NullWidgets
             ImGui::PopStyleVar(2);
         }
 
-        ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y + 6.0f));
+        ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y));
         return changed && !disabled;
     }
 }
