@@ -1548,14 +1548,18 @@ public:
                 delete[] pCurrMemoryData;
                 continue;
             }
-            DWORD_PTR dwOffset = 0;
-            int iOffset = Memfind(pCurrMemoryData, dwNumberOfBytesRead, SearchBytes, nSearchSize);
-            while (iOffset != -1)
+            SIZE_T dwOffset = 0;
+            if (dwNumberOfBytesRead > 0)
             {
-                dwOffset += iOffset;
-                AddressRet.push_back(dwOffset + mData.dwBaseAddr);
-                dwOffset += nSearchSize;
-                iOffset = Memfind(pCurrMemoryData + dwOffset, dwNumberOfBytesRead - dwOffset - nSearchSize, SearchBytes, nSearchSize);
+                ptrdiff_t iOffset = Memfind(pCurrMemoryData, dwNumberOfBytesRead, SearchBytes, nSearchSize);
+                while (iOffset >= 0)
+                {
+                    dwOffset += static_cast<SIZE_T>(iOffset);
+                    AddressRet.push_back(dwOffset + mData.dwBaseAddr);
+                    dwOffset += nSearchSize;
+                    if (dwOffset >= dwNumberOfBytesRead) break;
+                    iOffset = Memfind(pCurrMemoryData + dwOffset, dwNumberOfBytesRead - dwOffset, SearchBytes, nSearchSize);
+                }
             }
 
             if (pCurrMemoryData != NULL)
@@ -1615,19 +1619,25 @@ public:
                 for (const auto& r : regs)
                 {
                     if (r.dwMemorySize == 0) continue;
-
-                    std::unique_ptr<BYTE[]> buffer(new BYTE[r.dwMemorySize]);
-                    SIZE_T bytesRead = 0;
-                    if (!ReadProcessMemory(ProcessHandle, (LPCVOID)r.dwBaseAddr, buffer.get(), r.dwMemorySize, &bytesRead) || bytesRead == 0)
-                        continue;
-
-                    DWORD_PTR offset = 0;
-                    while (offset + nSearchSize <= bytesRead)
+                    try
                     {
-                        int match = Memfind(buffer.get() + offset, (int)(bytesRead - offset), SearchBytes, (int)nSearchSize);
-                        if (match == -1) break;
-                        out.push_back(r.dwBaseAddr + offset + match);
-                        offset += match + nSearchSize;
+                        std::unique_ptr<BYTE[]> buffer(new BYTE[r.dwMemorySize]);
+                        SIZE_T bytesRead = 0;
+                        if (!ReadProcessMemory(ProcessHandle, (LPCVOID)r.dwBaseAddr, buffer.get(), r.dwMemorySize, &bytesRead) || bytesRead == 0)
+                            continue;
+
+                        SIZE_T offset = 0;
+                        while (offset < bytesRead)
+                        {
+                            ptrdiff_t match = Memfind(buffer.get() + offset, bytesRead - offset, SearchBytes, nSearchSize);
+                            if (match < 0) break;
+                            out.push_back(r.dwBaseAddr + offset + static_cast<SIZE_T>(match));
+                            offset += static_cast<SIZE_T>(match) + nSearchSize;
+                        }
+                    }
+                    catch (...)
+                    {
+                        // Allocation / read failure on one region must not abort the scan.
                     }
                 }
             };
@@ -1670,28 +1680,36 @@ public:
         std::mutex mtx;
 
         auto processRegion = [&](MEMORY_REGION mData) {
-            BYTE* pCurrMemoryData = new BYTE[mData.dwMemorySize];
-            ZeroMemory(pCurrMemoryData, mData.dwMemorySize);
-            DWORD_PTR dwNumberOfBytesRead = 0;
+            try {
+                BYTE* pCurrMemoryData = new BYTE[mData.dwMemorySize];
+                ZeroMemory(pCurrMemoryData, mData.dwMemorySize);
+                DWORD_PTR dwNumberOfBytesRead = 0;
 
-            // Read process memory
-            ReadProcessMemory(ProcessHandle, (LPCVOID)mData.dwBaseAddr, pCurrMemoryData, mData.dwMemorySize, &dwNumberOfBytesRead);
-            if ((int)dwNumberOfBytesRead > 0) {
-                DWORD_PTR dwOffset = 0;
-                int iOffset = Memfind(pCurrMemoryData, dwNumberOfBytesRead, SearchBytes, nSearchSize);
-                while (iOffset != -1) {
-                    dwOffset += iOffset;
-                    DWORD_PTR firstByteAddress = dwOffset + mData.dwBaseAddr;
+                // Read process memory
+                ReadProcessMemory(ProcessHandle, (LPCVOID)mData.dwBaseAddr, pCurrMemoryData, mData.dwMemorySize, &dwNumberOfBytesRead);
+                if (dwNumberOfBytesRead > 0) {
+                    SIZE_T dwOffset = 0;
+                    ptrdiff_t iOffset = Memfind(pCurrMemoryData, dwNumberOfBytesRead, SearchBytes, nSearchSize);
+                    while (iOffset >= 0) {
+                        dwOffset += static_cast<SIZE_T>(iOffset);
+                        DWORD_PTR firstByteAddress = dwOffset + mData.dwBaseAddr;
 
-                    std::lock_guard<std::mutex> lock(mtx);
-                    AddressRet.push_back(firstByteAddress);
+                        {
+                            std::lock_guard<std::mutex> lock(mtx);
+                            AddressRet.push_back(firstByteAddress);
+                        }
 
-                    dwOffset += nSearchSize;
-                    iOffset = Memfind(pCurrMemoryData + dwOffset, dwNumberOfBytesRead - dwOffset - nSearchSize, SearchBytes, nSearchSize);
+                        dwOffset += nSearchSize;
+                        if (dwOffset >= dwNumberOfBytesRead) break;
+                        iOffset = Memfind(pCurrMemoryData + dwOffset, dwNumberOfBytesRead - dwOffset, SearchBytes, nSearchSize);
+                    }
                 }
-            }
 
-            delete[] pCurrMemoryData;
+                delete[] pCurrMemoryData;
+            }
+            catch (...) {
+                // Never let an allocation/read failure terminate the process.
+            }
             };
 
         // Launch threads to process memory regions concurrently
@@ -1709,23 +1727,25 @@ public:
         return true;
     }
 
-    int Memfind(BYTE* buffer, DWORD_PTR dwBufferSize, BYTE* bstr, DWORD_PTR dwStrLen)
+    ptrdiff_t Memfind(const BYTE* buffer, SIZE_T dwBufferSize, const BYTE* bstr, SIZE_T dwStrLen)
     {
-        if (dwBufferSize < 0)
-        {
+        // Bounds-safe scan. The previous implementation read up to dwStrLen-1 bytes
+        // past the end of the buffer and used an int buffer size (truncated for
+        // >2 GB regions), which crashed with an access violation while scanning
+        // emulator memory from the one-shot patch workers.
+        if (!buffer || !bstr || dwStrLen == 0 || dwBufferSize < dwStrLen)
             return -1;
-        }
-        DWORD_PTR  i, j;
-        for (i = 0; i < dwBufferSize; i++)
+        const SIZE_T limit = dwBufferSize - dwStrLen + 1;
+        for (SIZE_T i = 0; i < limit; ++i)
         {
-            for (j = 0; j < dwStrLen; j++)
+            SIZE_T j = 0;
+            for (; j < dwStrLen; ++j)
             {
                 if (buffer[i + j] != bstr[j] && bstr[j] != '?')
                     break;
-
             }
             if (j == dwStrLen)
-                return i;
+                return static_cast<ptrdiff_t>(i);
         }
         return -1;
     }

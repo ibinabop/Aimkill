@@ -70,6 +70,9 @@ namespace NullWidgets
     // Section heading with accent bar
     void SectionHeader(ImDrawList* dl, ImFont* font, const char* title, const char* tag, ImVec2 pos, const ImVec4& accent);
 
+    // Small red dot used to mark missing / unfinished functions (unclickable rows).
+    void DrawMissingDot(ImDrawList* dl, ImVec2 center);
+
     // Key-value telemetry card row
     void TelemetryLine(ImDrawList* dl, ImFont* font, const char* key, const char* val, ImU32 valCol, ImVec2 pos, float width);
 

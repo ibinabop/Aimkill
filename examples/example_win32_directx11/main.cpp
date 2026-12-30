@@ -579,7 +579,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     outFile8.close();
 
     RegisterClassExW(&wc);
-    c::accent = ImVec4(0.831f, 0.102f, 0.369f, 1.00f); // Default #D41A5E matching hex-cused-engine-ui
+    c::accent = ImVec4(0.235f, 0.925f, 0.610f, 1.00f); // Default #3CEB9C aurora green
     hwnd = CreateWindowExW(
         NULL,
         wc.lpszClassName,
@@ -739,6 +739,24 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             }
         }
         g_nullFonts.bold    = NullFontExistsA(boldPath)  ? io.Fonts->AddFontFromFileTTF(boldPath, 14.0f) : g_nullFonts.regular;
+        // The dashboard pushes bold for its whole content tree (including popups),
+        // so merge Devanagari + Arabic glyphs into bold as well.
+        {
+            static ImWchar devanagariRangesB[] = { 0x0900, 0x097F, 0 };
+            static ImWchar arabicRangesB[]     = { 0x0600, 0x06FF, 0x0750, 0x077F, 0 };
+            const char* nirmalaPathB = "C:\\Windows\\Fonts\\Nirmala.ttc";
+            const char* arabicPathB  = "C:\\Windows\\Fonts\\tahoma.ttf";
+            if (NullFontExistsA(nirmalaPathB)) {
+                ImFontConfig mergeHiB;
+                mergeHiB.MergeMode = true;
+                io.Fonts->AddFontFromFileTTF(nirmalaPathB, 14.0f, &mergeHiB, devanagariRangesB);
+            }
+            if (NullFontExistsA(arabicPathB)) {
+                ImFontConfig mergeArB;
+                mergeArB.MergeMode = true;
+                io.Fonts->AddFontFromFileTTF(arabicPathB, 14.0f, &mergeArB, arabicRangesB);
+            }
+        }
         g_nullFonts.heading = NullFontExistsA(headPath)  ? io.Fonts->AddFontFromFileTTF(headPath, 26.0f) : g_nullFonts.bold;
         g_nullFonts.brand   = NullFontExistsA(brandPath) ? io.Fonts->AddFontFromFileTTF(brandPath, 42.0f) : g_nullFonts.heading;
 

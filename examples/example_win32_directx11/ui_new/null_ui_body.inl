@@ -635,6 +635,53 @@
     // =========================================================================
     else
     {
+        // Live connection state: connected = manual connect succeeded AND overlay
+        // still running. Emulator crash (Overlay::IsRunning() drops) unlocks the
+        // pre-connect sidebar again.
+        const bool connectedNow = g_modeSelected.load() && Overlay::IsRunning();
+        if (!connectedNow && g_modeSelected.load() && !isConnecting.load())
+        {
+            g_modeSelected = false;
+            connect_btn = OBF("Connect Lib");
+        }
+        g_nullUI.connectedNow = connectedNow;
+        {
+            static float s_reveal = 0.0f;
+            const float rdt = (std::min)(0.05f, io.DeltaTime);
+            s_reveal = connectedNow ? (std::min)(1.0f, s_reveal + rdt * 2.8f) : 0.0f;
+            g_nullUI.tabReveal = s_reveal;
+        }
+        const bool v1Target = (NullOffsets::ActiveTarget() == NullOffsets::TargetId::FF_V7A);
+        auto IsV1Tab = [](NullDashTab t)
+        {
+            return t == NullDashTab::Punteria || t == NullDashTab::Exploits || t == NullDashTab::Esp ||
+                   t == NullDashTab::Brutal || t == NullDashTab::Red || t == NullDashTab::Teclas ||
+                   t == NullDashTab::Cuenta || t == NullDashTab::Ajustes || t == NullDashTab::Interfaz;
+        };
+        auto IsExtTab = [](NullDashTab t)
+        {
+            return t == NullDashTab::Aim || t == NullDashTab::BrutalAim;
+        };
+        if (!connectedNow)
+        {
+            // Pre-connect: only AIM / ESP (connect) / Brutal Aim exist.
+            if (!IsExtTab(g_nullUI.tab) && g_nullUI.tab != NullDashTab::EspConnect)
+                g_nullUI.tab = NullDashTab::EspConnect;
+        }
+        else
+        {
+            // Connected: ESP is replaced by the selected version's tab set.
+            if (g_nullUI.tab == NullDashTab::EspConnect)
+                g_nullUI.tab = v1Target ? NullDashTab::Punteria : NullDashTab::Setup;
+            if (v1Target && (g_nullUI.tab == NullDashTab::Setup || g_nullUI.tab == NullDashTab::Combat ||
+                             g_nullUI.tab == NullDashTab::Vision || g_nullUI.tab == NullDashTab::Gear))
+                g_nullUI.tab = NullDashTab::Punteria;
+            if (!v1Target && IsV1Tab(g_nullUI.tab))
+                g_nullUI.tab = NullDashTab::Setup;
+            if (!v1Target && NullOffsets::ActiveInfo().patternAimbotOnly && g_nullUI.tab == NullDashTab::Brutal)
+                g_nullUI.tab = NullDashTab::Setup;
+        }
+
         winAction = NullSim::DrawDashboardHeader(dl, g_nullUI, g_nullFonts, accent);
 
         // Task 5: content pane shifted right of the vertical sidebar (sidebar 16..188 + divider).
@@ -694,9 +741,22 @@
         ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, NullTheme::kControlRounding);
         ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarRounding, 4.0f);
         ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, NullTheme::kPanelRounding);
+        ImGui::PushStyleVar(ImGuiStyleVar_Alpha, connectedNow ? (0.12f + 0.88f * g_nullUI.tabReveal) : 1.0f);
 
         ImGui::SetCursorScreenPos(ImVec2(padX, bodyY));
         ImGui::BeginChild("##lx_dash_scroll", ImVec2(bodyW, bodyH), false, ImGuiWindowFlags_AlwaysUseWindowPadding);
+        {
+            // Keep every tab / connect state transition pinned to the top of the
+            // content pane (prevents carried-over or keyboard-nav auto-scroll).
+            static NullDashTab s_prevTab = NullDashTab::EspConnect;
+            static bool s_prevConnected = false;
+            if (g_nullUI.tab != s_prevTab || connectedNow != s_prevConnected)
+            {
+                ImGui::SetScrollY(0.0f);
+                s_prevTab = g_nullUI.tab;
+                s_prevConnected = connectedNow;
+            }
+        }
 
         const float availW = ImGui::GetContentRegionAvail().x;
         const float colW   = (availW - colGap) * 0.5f;
@@ -707,11 +767,158 @@
         ImDrawList* cdl     = ImGui::GetWindowDrawList();
 
         // -----------------------------------------------------------------
-        // NULL V1 TABS (FF v7a target): verbatim Spanish NULL V1 controls.
-        // Unwired rows render disabled MISSING; wired rows drive Aimkill globals.
+        // PRE-CONNECT ESP TAB: Connect Lib version selector + Connect only.
+        // -----------------------------------------------------------------
+        if (g_nullUI.tab == NullDashTab::EspConnect)
+        {
+            static const char* kTargetLabels[] = {
+                "Free Fire v7a",
+                "Free Fire Play Store",
+                "Free Fire India",
+                "Free Fire MAX (Coming Soon)"
+            };
+            int curTarget = static_cast<int>(NullOffsets::ActiveTarget());
+            if (curTarget < 0 || curTarget > 3) curTarget = 0;
+            const float cardW = 420.0f;
+            const float cardX = originX + (availW - cardW) * 0.5f;
+            const float cardY = originY + 92.0f;
+            ImVec2 cMin(cardX, cardY), cMax(cardX + cardW, cardY + 190.0f);
+            cdl->AddRect(ImVec2(cMin.x - 3.0f, cMin.y - 3.0f), ImVec2(cMax.x + 3.0f, cMax.y + 3.0f),
+                         NullTheme::WithAlpha(accent, 0.12f), 19.0f, 0, 5.0f);
+            cdl->AddRectFilled(cMin, cMax, IM_COL32(13, 32, 25, 178), 16.0f);
+            cdl->AddRectFilledMultiColor(ImVec2(cMin.x + 12.0f, cMin.y + 1.0f), ImVec2(cMax.x - 12.0f, cMin.y + 30.0f),
+                IM_COL32(220, 255, 235, 14), IM_COL32(220, 255, 235, 14), IM_COL32(220, 255, 235, 0), IM_COL32(220, 255, 235, 0));
+            cdl->AddRect(cMin, cMax, IM_COL32(185, 255, 222, 44), 16.0f, 0, 1.0f);
+            cdl->AddText(boldF, 13.0f, ImVec2(cardX + 22.0f, cardY + 20.0f), NullTheme::WithAlpha(accent, 0.92f), "CONNECT LIB");
+
+            ImGui::SetCursorScreenPos(ImVec2(cardX + 22.0f, cardY + 48.0f));
+            const int prevTarget = curTarget;
+            NullWidgets::DropdownRow("##lx_conn_target", "", kTargetLabels, 4, &curTarget, accent, cardW - 44.0f, false);
+            if (curTarget != prevTarget)
+            {
+                const NullOffsets::TargetId nid = static_cast<NullOffsets::TargetId>(curTarget);
+                NullOffsets::ActiveTarget() = nid;
+                NullOffsets::ApplyTarget(nid);
+            }
+
+            ImGui::SetCursorScreenPos(ImVec2(cardX + 22.0f, cardY + 104.0f));
+            if (NullWidgets::ActionButton("##lx_conn_btn", connect_btn.c_str(), accent, ImVec2(cardW - 44.0f, 44.0f), true))
+                StartConnectLib();
+
+            ImGui::SetCursorScreenPos(ImVec2(originX, cardY + 230.0f));
+            ImGui::Dummy(ImVec2(1.0f, 1.0f));
+        }
+        // -----------------------------------------------------------------
+        // AIM TAB (external, no Connect Lib / ADB): AOB process-memory aimbot
+        // (Smarty_AIMBOT_VERSION worker flags) + one-shot pattern patches
+        // (SmartyMemory). Every control drives a real native consumer.
+        // -----------------------------------------------------------------
+        else if (g_nullUI.tab == NullDashTab::Aim)
+        {
+            const NullOffsets::TargetInfo& ti = NullOffsets::ActiveInfo();
+            NullWidgets::SectionHeader(cdl, boldF, "Aimbot AOB", "", ImVec2(col1X, originY + 4.0f), accent);
+            float ay = originY + 34.0f;
+
+            static bool s_aobOn = false;
+            s_aobOn = MemoryHex::universaltime;
+            ImGui::SetCursorScreenPos(ImVec2(col1X, ay));
+            if (NullWidgets::ToggleRow("##lx_aim_aob", "Aimbot AOB", &s_aobOn, accent, colW))
+            {
+                if (s_aobOn)
+                {
+                    const std::string pat = ti.aimbotPattern ? ti.aimbotPattern : "ffv7a";
+                    std::thread([pat]() { Smarty_AIMBOT_VERSION(pat); }).detach();
+                }
+                else
+                {
+                    MemoryHex::universaltime = false;
+                    MemoryHex::pauseaimbot = false;
+                }
+            }
+            ay = ImGui::GetCursorScreenPos().y;
+
+            static bool s_pauseAim = false;
+            s_pauseAim = MemoryHex::pauseaimbot;
+            ImGui::SetCursorScreenPos(ImVec2(col1X, ay));
+            if (NullWidgets::ToggleRow("##lx_aim_pause", "Pausar Aimbot", &s_pauseAim, accent, colW))
+                MemoryHex::pauseaimbot = s_pauseAim;
+            ay = ImGui::GetCursorScreenPos().y;
+
+            static bool s_dragMode = false;
+            s_dragMode = MemoryHex::dragmode;
+            ImGui::SetCursorScreenPos(ImVec2(col1X, ay));
+            if (NullWidgets::ToggleRow("##lx_aim_drag", "Drag Mode", &s_dragMode, accent, colW))
+                MemoryHex::dragmode = s_dragMode;
+            ay = ImGui::GetCursorScreenPos().y;
+
+            static bool s_aimCol = false;
+            s_aimCol = MemoryHex::aimcollider;
+            ImGui::SetCursorScreenPos(ImVec2(col1X, ay));
+            if (NullWidgets::ToggleRow("##lx_aim_col", "Aim Collider", &s_aimCol, accent, colW))
+                MemoryHex::aimcollider = s_aimCol;
+            ay = ImGui::GetCursorScreenPos().y;
+
+            static bool s_igBot = false;
+            s_igBot = MemoryHex::igbot;
+            ImGui::SetCursorScreenPos(ImVec2(col1X, ay));
+            if (NullWidgets::ToggleRow("##lx_aim_igb", "Ignorar Bots", &s_igBot, accent, colW))
+                MemoryHex::igbot = s_igBot;
+            ay = ImGui::GetCursorScreenPos().y;
+
+            static const char* kScanModes[] = { "Rapido", "Suave" };
+            int scanIdx = MemoryHex::smoothinject ? 1 : 0;
+            ImGui::SetCursorScreenPos(ImVec2(col1X, ay));
+            if (NullWidgets::SelectorRow("##lx_aim_scan", "Escaneo", kScanModes, 2, &scanIdx, accent, colW, true))
+            {
+                MemoryHex::fastinject = (scanIdx == 0);
+                MemoryHex::smoothinject = (scanIdx == 1);
+            }
+            ay = ImGui::GetCursorScreenPos().y;
+
+            int smoothVal = MemoryHex::dragSmoothness;
+            ImGui::SetCursorScreenPos(ImVec2(col1X, ay));
+            if (NullWidgets::SliderCardI("##lx_aim_ds", "Drag Smoothness", &smoothVal, 1, 20, accent, colW, "%d"))
+                Smarty_SetDragSmoothness(smoothVal);
+            ay = ImGui::GetCursorScreenPos().y;
+
+            int delayVal = MemoryHex::dragWriteDelay;
+            ImGui::SetCursorScreenPos(ImVec2(col1X, ay));
+            if (NullWidgets::SliderCardI("##lx_aim_dd", "Drag Write Delay", &delayVal, 10, 500, accent, colW, "%d ms"))
+                Smarty_SetDragWriteDelay(delayVal);
+
+            // Column 2: one-shot SmartyMemory pattern patches (emulator process, no bridge).
+            NullWidgets::SectionHeader(cdl, boldF, "Memoria Directa", "", ImVec2(col2X, originY + 4.0f), accent);
+            ImGui::SetCursorScreenPos(ImVec2(col2X, originY + 34.0f));
+            struct PatchBtn { const char* id; const char* label; void (*fn)(); };
+            static const PatchBtn kPatches[] = {
+                { "##lx_p_norec",  "No Recoil",            []() { Memory.NoRecoil(); } },
+                { "##lx_p_frel",   "Fast Reload",          []() { Memory.FastReload(); } },
+                { "##lx_p_scope",  "Sniper Scope",         []() { Memory.SniperScope(); } },
+                { "##lx_p_switch", "Sniper Switch",        []() { Memory.SniperSwitch(); } },
+                { "##lx_p_saim",   "Sniper Aim",           []() { Memory.SniperAim(); } },
+                { "##lx_p_strk",   "Sniper Scope Tracking", []() { Memory.SniperScopeTracking(); } },
+                { "##lx_p_sdelay", "Sniper Delay Fix",     []() { Memory.SniperDelayFix(); } },
+                { "##lx_p_hjump",  "High Jump",            []() { Memory.HighJump(); } },
+                { "##lx_p_wall",   "WallHack Bypass",      []() { Memory.WallHackBypass(); } },
+                { "##lx_p_frev",   "Fast Revive",          []() { Memory.FastRevive(); } },
+                { "##lx_p_fmed",   "Fast Medkit",          []() { Memory.FastMedkit(); } },
+            };
+            for (const PatchBtn& pb : kPatches)
+            {
+                if (NullWidgets::ActionButton(pb.id, pb.label, accent, ImVec2(colW, 30.0f), false))
+                {
+                    void (*fn)() = pb.fn;
+                    std::thread([fn]() { fn(); }).detach();
+                }
+                ImGui::SetCursorScreenPos(ImVec2(col2X, ImGui::GetCursorScreenPos().y));
+            }
+        }
+        // -----------------------------------------------------------------
+        // NULL V1 TABS (FF v7a target, post-connect): verbatim NULL V1 controls.
+        // Unwired rows render unclickable with a red dot; wired rows drive globals.
         // -----------------------------------------------------------------
         int v1TabIdx = -1;
-        if (NullOffsets::ActiveTarget() == NullOffsets::TargetId::FF_V7A)
+        if (v1Target && connectedNow)
         {
             switch (g_nullUI.tab)
             {
@@ -730,11 +937,6 @@
         if (v1TabIdx >= 0)
         {
             float vy = originY + 2.0f;
-            if (g_nullUI.tab == NullDashTab::Brutal)
-            {
-                DrawApkManualBlock(col1X, vy, availW);
-                vy = ImGui::GetCursorScreenPos().y + 4.0f;
-            }
             NullV1::DrawTab(v1TabIdx, originX, vy, availW, accent, &g_nullUI.language);
         }
         // -----------------------------------------------------------------
@@ -1268,23 +1470,28 @@
             ImGui::Dummy(ImVec2(1.0f, 1.0f));
         }
         // -----------------------------------------------------------------
-        // TAB 4: APK (100% of original APK tab: AIMKILL / MISC / LOOK)
+        // BRUTAL AIM (safe option): manual APK bridge block with its own target
+        // dropdown + Inject/Disconnect, followed by the APK features
+        // (AIMKILL / MISC / LOOK). Works without Connect Lib.
         // -----------------------------------------------------------------
-        else if (g_nullUI.tab == NullDashTab::Apk)
+        else if (g_nullUI.tab == NullDashTab::BrutalAim)
         {
             const float subGap = 8.0f;
             const float subW   = (availW - subGap * 2.0f) / 3.0f;
-            ImGui::SetCursorScreenPos(ImVec2(originX, originY + 4.0f));
+
+            DrawApkManualBlock(originX, originY + 2.0f, availW);
+            const float subY = ImGui::GetCursorScreenPos().y + 4.0f;
+            ImGui::SetCursorScreenPos(ImVec2(originX, subY));
             if (NullWidgets::SubTabButton("##lx_apk_0", "AIMKILL", g_nullUI.apkSubTab == 0, accent, ImVec2(subW, 32.0f)))
                 g_nullUI.apkSubTab = 0;
-            ImGui::SetCursorScreenPos(ImVec2(originX + subW + subGap, originY + 4.0f));
+            ImGui::SetCursorScreenPos(ImVec2(originX + subW + subGap, subY));
             if (NullWidgets::SubTabButton("##lx_apk_1", "MISC", g_nullUI.apkSubTab == 1, accent, ImVec2(subW, 32.0f)))
                 g_nullUI.apkSubTab = 1;
-            ImGui::SetCursorScreenPos(ImVec2(originX + (subW + subGap) * 2.0f, originY + 4.0f));
+            ImGui::SetCursorScreenPos(ImVec2(originX + (subW + subGap) * 2.0f, subY));
             if (NullWidgets::SubTabButton("##lx_apk_2", "LOOK", g_nullUI.apkSubTab == 2, accent, ImVec2(subW, 32.0f)))
                 g_nullUI.apkSubTab = 2;
 
-            const float startY = originY + 48.0f;
+            const float startY = subY + 44.0f;
 
             auto DrawApkToggleNew = [&](const char* id, const char* label, bool* v, int featId, float x, float w)
             {
@@ -1324,10 +1531,7 @@
                     g_nullUI.ShowToast("Reconnecting APK bridge...");
                 }
 
-                // Task 4: explicit manual target dropdown + single Inject/Disconnect control.
-                DrawApkManualBlock(col1X, startY + 64.0f, availW);
-
-                float rowY = ImGui::GetCursorScreenPos().y + 6.0f;
+                float rowY = startY + 64.0f;
                 ImGui::SetCursorScreenPos(ImVec2(col1X, rowY));
                 DrawApkToggleNew("##lx_a_en",   "Enable Functions",   &apk::enableFunctions,  102,   col1X, colW);
                 DrawApkToggleNew("##lx_a_send", "Aimkill Send",       &apk::aimkillSend,      1070,  col1X, colW);
@@ -1391,7 +1595,7 @@
         // -----------------------------------------------------------------
         // TAB 5: GEAR (Profile Card + Settings + Exit Confirmation)
         // -----------------------------------------------------------------
-        else
+        else if (g_nullUI.tab == NullDashTab::Gear)
         {
             NullWidgets::SectionHeader(cdl, boldF, "Profile", "", ImVec2(col1X, originY + 4.0f), accent);
 
@@ -1513,8 +1717,15 @@
             }
         }
 
+        if (connectedNow && g_nullUI.tabReveal < 1.0f)
+        {
+            const int va = static_cast<int>((1.0f - g_nullUI.tabReveal) * 255.0f);
+            cdl->AddRectFilled(ImVec2(padX, bodyY), ImVec2(padX + bodyW, bodyY + bodyH),
+                               IM_COL32(5, 11, 9, va), 12.0f);
+        }
+
         ImGui::EndChild();
-        ImGui::PopStyleVar(4);
+        ImGui::PopStyleVar(5);
         ImGui::PopStyleColor(5);
         ImGui::PopFont();
 

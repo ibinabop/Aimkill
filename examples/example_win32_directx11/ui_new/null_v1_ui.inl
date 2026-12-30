@@ -10,13 +10,12 @@ namespace NullV1
         ImDrawList* dl = ImGui::GetWindowDrawList();
         const float h = 34.0f;
         ImVec2 pos(x, y), maxPos(x + width, y + h);
-        dl->AddRectFilled(pos, maxPos, NullTheme::U32(NullTheme::BgCard()), NullTheme::kPanelRounding);
+        dl->AddRectFilled(pos, maxPos, IM_COL32(13, 32, 25, 96), NullTheme::kPanelRounding);
         dl->AddRect(pos, maxPos, NullTheme::U32(NullTheme::BorderDim()), NullTheme::kPanelRounding, 0, 1.0f);
         dl->AddText(ImVec2(pos.x + 14.0f, pos.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
                     NullTheme::U32(NullTheme::TextSubtle()), label);
-        const char* tag = "MISSING";
-        ImVec2 ts = ImGui::CalcTextSize(tag);
-        dl->AddText(ImVec2(maxPos.x - 14.0f - ts.x, pos.y + (h - ts.y) * 0.5f), IM_COL32(190, 90, 90, 210), tag);
+        // Missing / unfinished functions are unclickable and marked by a small red dot.
+        NullWidgets::DrawMissingDot(dl, ImVec2(maxPos.x - 18.0f, (pos.y + maxPos.y) * 0.5f));
         ImGui::SetCursorScreenPos(ImVec2(x, maxPos.y + 6.0f));
         y = ImGui::GetCursorScreenPos().y;
     }
@@ -90,10 +89,12 @@ namespace NullV1
                 int idx = 0;
                 ImGui::SetCursorScreenPos(ImVec2(x, y));
                 NullWidgets::DropdownRow(idBuf, it.label, it.options, it.optionCount, &idx, accent, width, true);
-                // Unwired combo: tag the row as MISSING on the right of the label area.
-                ImVec2 pos(x, y);
-                ImVec2 ts = ImGui::CalcTextSize("MISSING");
-                dl->AddText(ImVec2(pos.x + width - 258.0f - ts.x, pos.y + (38.0f - ts.y) * 0.5f), IM_COL32(190, 90, 90, 210), "MISSING");
+                // Unwired combo: unclickable, marked by a small red dot left of the value box.
+                {
+                    const float boxW = (std::min)(width * 0.55f, 240.0f);
+                    const float boxX = x + width - boxW - 8.0f;
+                    NullWidgets::DrawMissingDot(dl, ImVec2(boxX - 13.0f, y + 19.0f));
+                }
                 y = ImGui::GetCursorScreenPos().y;
                 break;
             }
@@ -102,12 +103,11 @@ namespace NullV1
             {
                 const float h = 34.0f;
                 ImVec2 pos(x, y), maxPos(x + width, y + h);
-                dl->AddRectFilled(pos, maxPos, NullTheme::U32(NullTheme::BgCard()), NullTheme::kPanelRounding);
+                dl->AddRectFilled(pos, maxPos, IM_COL32(13, 32, 25, 96), NullTheme::kPanelRounding);
                 dl->AddRect(pos, maxPos, NullTheme::U32(NullTheme::BorderDim()), NullTheme::kPanelRounding, 0, 1.0f);
                 dl->AddText(ImVec2(pos.x + 14.0f, pos.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
                             NullTheme::U32(NullTheme::TextSubtle()), it.label);
-                ImVec2 ts = ImGui::CalcTextSize("MISSING");
-                dl->AddText(ImVec2(maxPos.x - 14.0f - ts.x, pos.y + (h - ts.y) * 0.5f), IM_COL32(190, 90, 90, 210), "MISSING");
+                NullWidgets::DrawMissingDot(dl, ImVec2(maxPos.x - 18.0f, (pos.y + maxPos.y) * 0.5f));
                 ImGui::SetCursorScreenPos(ImVec2(x, maxPos.y + 6.0f));
                 y = ImGui::GetCursorScreenPos().y;
                 break;
@@ -121,7 +121,7 @@ namespace NullV1
                 const char* val = it.hint && it.hint[0] ? it.hint : "-";
                 ImVec2 vs = ImGui::CalcTextSize(val);
                 dl->AddText(ImVec2(x + width - 4.0f - vs.x, pos.y + 5.0f), NullTheme::U32(NullTheme::TextBright()), val);
-                dl->AddLine(ImVec2(pos.x + 4.0f, pos.y + h - 2.0f), ImVec2(x + width - 4.0f, pos.y + h - 2.0f), IM_COL32(40, 38, 44, 200), 1.0f);
+                dl->AddLine(ImVec2(pos.x + 4.0f, pos.y + h - 2.0f), ImVec2(x + width - 4.0f, pos.y + h - 2.0f), NullTheme::U32(NullTheme::BorderDim()), 1.0f);
                 ImGui::SetCursorScreenPos(ImVec2(x, pos.y + h + 2.0f));
                 y = ImGui::GetCursorScreenPos().y;
                 break;

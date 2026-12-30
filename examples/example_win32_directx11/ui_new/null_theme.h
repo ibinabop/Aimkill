@@ -20,22 +20,28 @@ namespace NullTheme
     constexpr const char* kTagline     = "ESCAPELESS";
     constexpr const char* kVersionText = "Version : v1.0";
 
-    // Fixed palette matching hex-cused-engine-ui
-    inline ImVec4 BgMain()       { return ImVec4(0.039f, 0.035f, 0.039f, 1.00f); } // #0A090A
-    inline ImVec4 BgLoginRight() { return ImVec4(0.043f, 0.043f, 0.047f, 1.00f); } // #0B0B0C
-    inline ImVec4 BgCard()       { return ImVec4(0.055f, 0.052f, 0.058f, 1.00f); } // #0E0D0F
-    inline ImVec4 BgCardHover()  { return ImVec4(0.086f, 0.080f, 0.090f, 1.00f); } // #161417
-    inline ImVec4 BgInput()      { return ImVec4(0.106f, 0.106f, 0.114f, 1.00f); } // #1B1B1D
-    inline ImVec4 BgButton()     { return ImVec4(0.133f, 0.133f, 0.149f, 1.00f); } // #222226
-    inline ImVec4 BgButtonHov()  { return ImVec4(0.184f, 0.180f, 0.208f, 1.00f); } // #2F2E35
+    // Green aurora / glass palette (NULL redesign)
+    inline ImVec4 BgMain()       { return ImVec4(0.020f, 0.035f, 0.029f, 1.00f); } // #050907 deep aurora black
+    inline ImVec4 BgLoginRight() { return ImVec4(0.027f, 0.043f, 0.036f, 1.00f); }
+    inline ImVec4 BgCard()       { return ImVec4(0.047f, 0.078f, 0.063f, 0.72f); } // translucent glass
+    inline ImVec4 BgCardHover()  { return ImVec4(0.078f, 0.130f, 0.104f, 0.80f); }
+    inline ImVec4 BgInput()      { return ImVec4(0.031f, 0.055f, 0.044f, 0.90f); }
+    inline ImVec4 BgButton()     { return ImVec4(0.055f, 0.098f, 0.078f, 0.92f); }
+    inline ImVec4 BgButtonHov()  { return ImVec4(0.086f, 0.150f, 0.118f, 0.95f); }
 
-    inline ImVec4 BorderDim()    { return ImVec4(0.175f, 0.168f, 0.184f, 1.00f); } // #2D2B2F
-    inline ImVec4 BorderHover()  { return ImVec4(0.300f, 0.285f, 0.310f, 1.00f); }
-    inline ImVec4 TextBright()   { return ImVec4(0.950f, 0.945f, 0.955f, 1.00f); } // #F2F1F4
-    inline ImVec4 TextMuted()    { return ImVec4(0.560f, 0.555f, 0.585f, 1.00f); } // #8F8E95
-    inline ImVec4 TextSubtle()   { return ImVec4(0.390f, 0.388f, 0.415f, 1.00f); }
-    inline ImVec4 ToggleOff()    { return ImVec4(0.540f, 0.535f, 0.560f, 1.00f); }
-    inline ImVec4 SwatchOff()    { return ImVec4(0.450f, 0.445f, 0.465f, 1.00f); }
+    inline ImVec4 BorderDim()    { return ImVec4(0.680f, 0.980f, 0.800f, 0.16f); } // thin light glass border
+    inline ImVec4 BorderHover()  { return ImVec4(0.680f, 0.980f, 0.800f, 0.34f); }
+    inline ImVec4 TextBright()   { return ImVec4(0.930f, 0.985f, 0.955f, 1.00f); }
+    inline ImVec4 TextMuted()    { return ImVec4(0.620f, 0.720f, 0.665f, 1.00f); }
+    inline ImVec4 TextSubtle()   { return ImVec4(0.420f, 0.520f, 0.465f, 1.00f); }
+    inline ImVec4 ToggleOff()    { return ImVec4(0.260f, 0.360f, 0.310f, 0.95f); }
+    inline ImVec4 SwatchOff()    { return ImVec4(0.300f, 0.400f, 0.350f, 1.00f); }
+
+    // Aurora accents (green-only theme)
+    inline ImVec4 AuroraGreen()  { return ImVec4(0.235f, 0.925f, 0.610f, 1.00f); } // #3CEB9C
+    inline ImVec4 AuroraTeal()   { return ImVec4(0.110f, 0.780f, 0.690f, 1.00f); } // #1CC7B0
+    inline ImVec4 AuroraLime()   { return ImVec4(0.560f, 0.980f, 0.620f, 1.00f); } // #8FFA9E
+    inline ImVec4 MissingRed()   { return ImVec4(1.000f, 0.330f, 0.360f, 1.00f); } // missing dot / errors only
 
     inline ImU32 U32(const ImVec4& c, float alphaMul = 1.0f)
     {
@@ -66,21 +72,27 @@ enum class NullScreen
 
 enum class NullDashTab
 {
-    Setup = 0,
-    Combat,
-    Vision,
-    Brutal,
-    Apk,
-    Gear,
-    // NULL V1 tabs (FF v7a target)
+    // Pre-connect sidebar (AIM / ESP / Brutal Aim). Aim and BrutalAim stay
+    // available after connecting; EspConnect is replaced by the version tabs.
+    Aim = 0,
+    EspConnect,
+    BrutalAim,
+    // NULL V1 version tabs (FF v7a target, shown after connecting)
     Punteria,
     Exploits,
     Esp,
+    Brutal,
     Red,
+    Teclas,
     Cuenta,
     Ajustes,
     Interfaz,
-    Teclas
+    // Aimkill GENERAL tabs (non-v7a targets, shown after connecting)
+    Setup,
+    Combat,
+    Vision,
+    Gear,
+    Apk
 };
 
 struct NullRainDrop
@@ -126,7 +138,12 @@ struct NullFonts
 struct NullUIState
 {
     NullScreen  screen = NullScreen::Login;
-    NullDashTab tab    = NullDashTab::Punteria;
+    NullDashTab tab    = NullDashTab::Aim;
+    // Live Connect Lib state mirrored from g_modeSelected && Overlay::IsRunning().
+    // While false the sidebar shows AIM / ESP / Brutal Aim; once true the
+    // selected version's tab set fades in and the selector stays hidden.
+    bool        connectedNow = false;
+    float       tabReveal    = 0.0f;
     int          apkSubTab = 0; // 0 = AIMKILL, 1 = MISC, 2 = LOOK
     int          language = 0;  // 0 = Espanol (default), 1 = English, 2 = Portugues, 3 = Hindi, 4 = Arabic
     int          apkTarget = 0; // Task 4 manual APK target index (0..3)
