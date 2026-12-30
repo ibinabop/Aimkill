@@ -613,7 +613,7 @@ public:
         Config::Priority Priority = Config::Priority::Normal;
 
         int Delay = 0;
-        int MenuKey = VK_UP;
+        int MenuKey = VK_INSERT;
 
     } General;
 

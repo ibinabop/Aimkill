@@ -580,7 +580,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     outFile8.close();
 
     RegisterClassExW(&wc);
-    c::accent = ImVec4(0.235f, 0.925f, 0.610f, 1.00f); // Default #3CEB9C aurora green
+    c::accent = ImVec4(0.863f, 0.078f, 0.235f, 1.00f); // Default crimson #DC143C (turns green while any item is enabled)
     hwnd = CreateWindowExW(
         NULL,
         wc.lpszClassName,
@@ -977,7 +977,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
         static bool hide = false;
         static float opacity = 255.f;
-        static int menu_key = VK_UP;
+        static int menu_key = VK_INSERT;
 
         if (!g_nullUI.rebindingKeyPtr && (GetAsyncKeyState(menu_key) & 1))
         {

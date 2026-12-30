@@ -8,9 +8,21 @@
 #include <cstdio>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace NullWidgets
 {
+    // Ids of toggle/check rows that are currently ON (persist across tab switches;
+    // an id leaves the set as soon as its row is drawn with value == false).
+    static std::unordered_set<std::string> g_enabledRows;
+    static void NoteRowEnabled(const char* id, bool enabled)
+    {
+        if (!id) return;
+        if (enabled) g_enabledRows.insert(id);
+        else g_enabledRows.erase(id);
+    }
+    bool AnyEnabledItem() { return !g_enabledRows.empty(); }
+
     // Callers pass ids like "##lx_x"; ImGui treats a label beginning with "##" as
     // hidden, but "####..." would leak visible text. Normalize to exactly one "##".
     static std::string HiddenId(const char* id)
@@ -586,6 +598,7 @@ namespace NullWidgets
         }
 
         const bool active = *value || forceActiveBorder || isRebinding;
+        NoteRowEnabled(id, value && *value);
         // Flat grouped list row: no per-row card/grid outline. Active rows get a faint blue tint.
         if (active)
             dl->AddRectFilled(pos, maxPos, IM_COL32(59, 130, 246, 30));
@@ -988,6 +1001,7 @@ namespace NullWidgets
         const bool rowHov = !disabled && ImGui::IsMouseHoveringRect(pos, maxPos, false) &&
                             ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
         const bool active = !disabled && value && *value;
+        NoteRowEnabled(id, active);
         // Flat grouped list row (no per-row card outline); on = faint blue highlight.
         if (active)
             dl->AddRectFilled(pos, maxPos, IM_COL32(59, 130, 246, 30));

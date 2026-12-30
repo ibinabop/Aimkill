@@ -183,7 +183,9 @@
     style->ScrollbarSize     = 5.0f;
     style->ScrollbarRounding = 4.0f;
 
-    const ImVec4 accent = c::accent;
+    // Crimson by default; the whole UI accent turns green as soon as any item is enabled.
+    static const ImVec4 kEnabledGreen(0.235f, 0.925f, 0.610f, 1.00f);
+    const ImVec4 accent = NullWidgets::AnyEnabledItem() ? kEnabledGreen : c::accent;
     const float winW = static_cast<float>(NullTheme::kWinWidth);
     const float winH = static_cast<float>(NullTheme::kWinHeight);
 

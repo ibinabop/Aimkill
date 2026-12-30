@@ -439,29 +439,38 @@ namespace NullSim
     constexpr float kSidebarY = 72.0f;
     constexpr float kSidebarW = 172.0f;
 
-    // Soft green aurora backdrop: slow drifting radial glows behind the glass UI.
+    // Small drifting snowflakes behind the glass UI (replaces the old big glow blobs).
     static void DrawAuroraBackdrop(ImDrawList* dl, float winW, float winH, float t)
     {
         dl->AddRectFilled(ImVec2(0, 0), ImVec2(winW, winH), IM_COL32(5, 11, 9, 255), NullTheme::kMainRounding);
-        struct Blob { float bx, by, ax, ay, sp, rad, r, g, b, a; };
-        static const Blob kBlobs[] = {
-            { 0.22f, 0.16f, 0.16f, 0.10f, 0.11f, 340.0f,  40, 235, 150, 0.34f },
-            { 0.82f, 0.24f, 0.12f, 0.14f, 0.14f, 310.0f,  30, 200, 180, 0.26f },
-            { 0.56f, 0.88f, 0.20f, 0.08f, 0.09f, 370.0f,  60, 220, 120, 0.20f },
-            { 0.06f, 0.80f, 0.08f, 0.10f, 0.12f, 250.0f,  24, 170, 150, 0.22f },
-        };
-        for (const Blob& b : kBlobs)
+        constexpr int kFlakes = 56;
+        struct Flake { float x, y, fall, size, phase, sway; };
+        static Flake kSnow[kFlakes];
+        static bool kInit = false;
+        if (!kInit)
         {
-            const float cx = (b.bx + std::sin(t * b.sp * 2.0f + b.by * 9.0f) * b.ax) * winW;
-            const float cy = (b.by + std::cos(t * b.sp * 1.6f + b.bx * 7.0f) * b.ay) * winH;
-            const int rings = 10;
-            for (int i = rings; i >= 1; --i)
+            unsigned s = 0x9E3779B9u;
+            auto rnd = [&s]() { s ^= s << 13; s ^= s >> 17; s ^= s << 5; return (s & 0xFFFFFFu) / static_cast<float>(0x1000000u); };
+            for (int i = 0; i < kFlakes; ++i)
             {
-                const float f = static_cast<float>(i) / static_cast<float>(rings);
-                const float rad = b.rad * f;
-                const float a = (1.0f - f) * (1.0f - f) * b.a * 0.36f + 0.004f;
-                dl->AddCircleFilled(ImVec2(cx, cy), rad, IM_COL32(b.r, b.g, b.b, static_cast<int>(a * 255.0f)), 36);
+                kSnow[i].x     = rnd() * winW;
+                kSnow[i].y     = rnd() * winH;
+                kSnow[i].fall  = 10.0f + rnd() * 22.0f;  // slow fall, px/s
+                kSnow[i].size  = 0.7f + rnd() * 1.3f;    // tiny: 0.7..2.0 px radius
+                kSnow[i].phase = rnd() * 6.28318f;
+                kSnow[i].sway  = 4.0f + rnd() * 10.0f;
             }
+            kInit = true;
+        }
+        for (int i = 0; i < kFlakes; ++i)
+        {
+            const Flake& f = kSnow[i];
+            const float y = std::fmod(f.y + t * f.fall, winH + 8.0f) - 4.0f;
+            const float x = std::fmod(f.x + std::sin(t * 0.7f + f.phase) * f.sway + winW, winW);
+            const float tw = 0.55f + 0.45f * std::sin(t * 1.1f + f.phase * 2.0f);
+            const int a = static_cast<int>(70.0f + 110.0f * tw);
+            dl->AddCircleFilled(ImVec2(x, y), f.size * 2.1f, IM_COL32(214, 226, 238, a / 6), 8);
+            dl->AddCircleFilled(ImVec2(x, y), f.size, IM_COL32(242, 247, 252, a), 8);
         }
     }
 

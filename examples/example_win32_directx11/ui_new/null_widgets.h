@@ -6,6 +6,8 @@
 namespace NullWidgets
 {
     const char* VkToLabel(int vk);
+    // True when at least one toggle/check row is currently ON (accent switches to green).
+    bool AnyEnabledItem();
     void StartRebind(NullUIState& state, int* keySlot, const char* label);
     void UpdateRebind(NullUIState& state, bool wantTextInput);
 
