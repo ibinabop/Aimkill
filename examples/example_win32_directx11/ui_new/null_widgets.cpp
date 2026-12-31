@@ -103,11 +103,11 @@ namespace NullWidgets
         const float bx = pos.x + (w + band * 2.0f) * s_t - band;
         dl->PushClipRect(ImVec2(pos.x + 2.0f, pos.y + 2.0f), ImVec2(maxPos.x - 2.0f, maxPos.y - 2.0f), true);
         dl->AddRectFilledMultiColor(ImVec2(bx - band, pos.y), ImVec2(bx, maxPos.y),
-            IM_COL32(255, 255, 255, 0), IM_COL32(205, 255, 230, 18),
-            IM_COL32(205, 255, 230, 18), IM_COL32(255, 255, 255, 0));
+            IM_COL32(255, 255, 255, 0), IM_COL32(255, 255, 255, 16),
+            IM_COL32(255, 255, 255, 16), IM_COL32(255, 255, 255, 0));
         dl->AddRectFilledMultiColor(ImVec2(bx, pos.y), ImVec2(bx + band, maxPos.y),
-            IM_COL32(205, 255, 230, 18), IM_COL32(255, 255, 255, 0),
-            IM_COL32(255, 255, 255, 0), IM_COL32(205, 255, 230, 18));
+            IM_COL32(255, 255, 255, 16), IM_COL32(255, 255, 255, 0),
+            IM_COL32(255, 255, 255, 0), IM_COL32(255, 255, 255, 16));
         dl->PopClipRect();
     }
 
@@ -115,7 +115,7 @@ namespace NullWidgets
     static void DrawGlass(ImDrawList* dl, ImVec2 pos, ImVec2 maxPos, float rounding, const ImVec4& accent,
                           bool hovered, bool active, const char* sweepKey = nullptr)
     {
-        const ImU32 fill = hovered ? IM_COL32(22, 46, 36, 150) : IM_COL32(13, 32, 25, 132);
+        const ImU32 fill = hovered ? IM_COL32(24, 25, 32, 225) : IM_COL32(15, 16, 22, 205);
         if (active)
         {
             dl->AddRect(ImVec2(pos.x - 1.5f, pos.y - 1.5f), ImVec2(maxPos.x + 1.5f, maxPos.y + 1.5f),
@@ -124,11 +124,11 @@ namespace NullWidgets
         dl->AddRectFilled(pos, maxPos, fill, rounding);
         dl->AddRectFilledMultiColor(ImVec2(pos.x + rounding * 0.5f, pos.y + 1.0f),
             ImVec2(maxPos.x - rounding * 0.5f, pos.y + 9.0f),
-            IM_COL32(255, 255, 255, 13), IM_COL32(255, 255, 255, 13),
+            IM_COL32(255, 255, 255, 14), IM_COL32(255, 255, 255, 14),
             IM_COL32(255, 255, 255, 0), IM_COL32(255, 255, 255, 0));
         if (sweepKey) DrawSweep(dl, pos, maxPos, sweepKey, hovered);
         const ImU32 border = active ? NullTheme::U32(accent, 0.80f)
-                            : (hovered ? IM_COL32(190, 255, 225, 64) : IM_COL32(180, 255, 220, 34));
+                            : (hovered ? IM_COL32(255, 255, 255, 46) : IM_COL32(255, 255, 255, 22));
         dl->AddRect(pos, maxPos, border, rounding, 0, 1.0f);
     }
 
@@ -156,7 +156,7 @@ namespace NullWidgets
             dl->AddRectFilled(ImVec2(x0 - 2.0f, y0 - 2.0f), ImVec2(x1 + 2.0f, y0 + trackH + 2.0f),
                               NullTheme::WithAlpha(accent, 0.16f * t), (trackH + 4.0f) * 0.5f);
         }
-        dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y0 + trackH), IM_COL32(22, 42, 34, 232), trackH * 0.5f);
+        dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y0 + trackH), IM_COL32(52, 55, 64, 235), trackH * 0.5f);
         if (t > 0.01f)
         {
             dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y0 + trackH),
@@ -168,13 +168,13 @@ namespace NullWidgets
                 IM_COL32(143, 250, 158, static_cast<int>(150.0f * t)));
         }
         dl->AddRect(ImVec2(x0, y0), ImVec2(x1, y0 + trackH),
-                    t > 0.5f ? NullTheme::WithAlpha(accent, 0.92f) : IM_COL32(150, 220, 185, 52),
+                    t > 0.5f ? NullTheme::WithAlpha(accent, 0.92f) : IM_COL32(255, 255, 255, 40),
                     trackH * 0.5f, 0, 1.0f);
 
         const float r = 6.4f;
         const float kx = x0 + 3.0f + r + t * (trackW - 6.0f - r * 2.0f);
         dl->AddCircleFilled(ImVec2(kx, cy), r + 1.8f, NullTheme::WithAlpha(accent, 0.22f * t), 20);
-        dl->AddCircleFilled(ImVec2(kx, cy), r, t > 0.5f ? IM_COL32(240, 255, 247, 255) : IM_COL32(148, 176, 162, 255), 20);
+        dl->AddCircleFilled(ImVec2(kx, cy), r, t > 0.5f ? IM_COL32(255, 255, 255, 255) : IM_COL32(115, 120, 132, 255), 20);
     }
 
     const char* VkToLabel(int vk)
@@ -854,10 +854,10 @@ namespace NullWidgets
 
         float t = (maxV > minV) ? std::clamp((*value - minV) / (maxV - minV), 0.0f, 1.0f) : 0.0f;
         float fillX = trackX0 + (trackX1 - trackX0) * t;
-        dl->AddRectFilled(ImVec2(trackX0, trackY - 1.5f), ImVec2(trackX1, trackY + 1.5f), IM_COL32(48, 46, 52, 255), 2.0f);
-        dl->AddRectFilled(ImVec2(trackX0, trackY - 1.8f), ImVec2(fillX, trackY + 1.8f), NullTheme::U32(accent), 2.0f);
-        dl->AddRectFilled(ImVec2(fillX - 4.0f, trackY - 6.5f), ImVec2(fillX + 4.0f, trackY + 6.5f), NullTheme::WithAlpha(accent, 0.25f), 4.0f);
-        dl->AddRectFilled(ImVec2(fillX - 3.0f, trackY - 5.8f), ImVec2(fillX + 3.0f, trackY + 5.8f), NullTheme::U32(accent), 3.0f);
+        dl->AddRectFilled(ImVec2(trackX0, trackY - 1.0f), ImVec2(trackX1, trackY + 1.0f), IM_COL32(52, 54, 62, 255), 1.0f);
+        dl->AddRectFilled(ImVec2(trackX0, trackY - 1.0f), ImVec2(fillX, trackY + 1.0f), NullTheme::U32(accent), 1.0f);
+        dl->AddRectFilled(ImVec2(fillX - 3.0f, trackY - 5.0f), ImVec2(fillX + 3.0f, trackY + 5.0f), NullTheme::WithAlpha(accent, 0.25f), 4.0f);
+        dl->AddRectFilled(ImVec2(fillX - 2.5f, trackY - 4.5f), ImVec2(fillX + 2.5f, trackY + 4.5f), NullTheme::U32(accent), 2.5f);
 
         ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y + 6.0f));
         return changed;
@@ -906,10 +906,10 @@ namespace NullWidgets
 
         float t = (maxV > minV) ? std::clamp(static_cast<float>(*value - minV) / static_cast<float>(maxV - minV), 0.0f, 1.0f) : 0.0f;
         float fillX = trackX0 + (trackX1 - trackX0) * t;
-        dl->AddRectFilled(ImVec2(trackX0, trackY - 1.5f), ImVec2(trackX1, trackY + 1.5f), IM_COL32(48, 46, 52, 255), 2.0f);
-        dl->AddRectFilled(ImVec2(trackX0, trackY - 1.8f), ImVec2(fillX, trackY + 1.8f), NullTheme::U32(col), 2.0f);
-        dl->AddRectFilled(ImVec2(fillX - 4.0f, trackY - 6.5f), ImVec2(fillX + 4.0f, trackY + 6.5f), NullTheme::WithAlpha(col, 0.25f), 4.0f);
-        dl->AddRectFilled(ImVec2(fillX - 3.0f, trackY - 5.8f), ImVec2(fillX + 3.0f, trackY + 5.8f), NullTheme::U32(col), 3.0f);
+        dl->AddRectFilled(ImVec2(trackX0, trackY - 1.0f), ImVec2(trackX1, trackY + 1.0f), IM_COL32(52, 54, 62, 255), 1.0f);
+        dl->AddRectFilled(ImVec2(trackX0, trackY - 1.0f), ImVec2(fillX, trackY + 1.0f), NullTheme::U32(col), 1.0f);
+        dl->AddRectFilled(ImVec2(fillX - 3.0f, trackY - 5.0f), ImVec2(fillX + 3.0f, trackY + 5.0f), NullTheme::WithAlpha(col, 0.25f), 4.0f);
+        dl->AddRectFilled(ImVec2(fillX - 2.5f, trackY - 4.5f), ImVec2(fillX + 2.5f, trackY + 4.5f), NullTheme::U32(col), 2.5f);
 
         ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y + 6.0f));
         return changed;
@@ -929,7 +929,7 @@ namespace NullWidgets
 
         ImU32 bgCol = held
             ? NullTheme::WithAlpha(accent, 0.30f)
-            : (hovered ? NullTheme::WithAlpha(accent, 0.20f) : (highlight ? NullTheme::WithAlpha(accent, 0.13f) : IM_COL32(13, 30, 24, 235)));
+            : (hovered ? NullTheme::WithAlpha(accent, 0.20f) : (highlight ? NullTheme::WithAlpha(accent, 0.13f) : IM_COL32(22, 23, 29, 245)));
         ImU32 borderCol = (hovered || highlight) ? NullTheme::U32(accent, 0.95f) : NullTheme::WithAlpha(accent, 0.45f);
         if (hovered || highlight)
         {
@@ -963,8 +963,8 @@ namespace NullWidgets
         bool held    = ImGui::IsItemActive();
         bool clicked = ImGui::IsItemClicked();
 
-        ImVec4 bgBase = subtle ? ImVec4(0.105f, 0.105f, 0.122f, 1.0f) : NullTheme::BgButton();
-        ImVec4 bgHov  = subtle ? ImVec4(0.155f, 0.155f, 0.180f, 1.0f) : NullTheme::BgButtonHov();
+        ImVec4 bgBase = subtle ? ImVec4(0.100f, 0.102f, 0.118f, 1.0f) : NullTheme::BgButton();
+        ImVec4 bgHov  = subtle ? ImVec4(0.160f, 0.165f, 0.190f, 1.0f) : NullTheme::BgButtonHov();
         ImU32 bgCol   = held ? NullTheme::U32(bgBase) : (hovered ? NullTheme::U32(bgHov) : NullTheme::U32(bgBase));
 
         dl->AddRectFilled(pos, maxPos, bgCol, 2.0f);
@@ -1001,8 +1001,8 @@ namespace NullWidgets
     void SectionHeader(ImDrawList* dl, ImFont* font, const char* title, const char* tag, ImVec2 pos, const ImVec4& accent)
     {
         ImFont* f = font ? font : ImGui::GetFont();
-        dl->AddRectFilled(ImVec2(pos.x, pos.y + 2.0f), ImVec2(pos.x + 2.5f, pos.y + 15.0f), NullTheme::U32(accent), 1.25f);
-        dl->AddText(f, 14.5f, ImVec2(pos.x + 10.0f, pos.y), NullTheme::U32(NullTheme::TextBright()), title);
+        dl->AddCircleFilled(ImVec2(pos.x + 4.0f, pos.y + 8.5f), 3.2f, NullTheme::U32(accent), 16);
+        dl->AddText(f, 14.5f, ImVec2(pos.x + 14.0f, pos.y), NullTheme::U32(NullTheme::TextBright()), title);
         if (tag && tag[0] != '\0')
         {
             ImVec2 tSz = f->CalcTextSizeA(14.5f, FLT_MAX, 0.0f, title);
@@ -1032,8 +1032,8 @@ namespace NullWidgets
         const float s = 18.0f;
         ImVec2 p0(pos.x + 12.0f, pos.y + (h - s) * 0.5f);
         ImVec2 p1(p0.x + s, p0.y + s);
-        dl->AddRectFilled(p0, p1, active ? kOnGreenFill : IM_COL32(16, 34, 28, 230), 5.0f);
-        dl->AddRect(p0, p1, active ? kOnGreenFill : IM_COL32(150, 220, 185, 90), 5.0f, 0, 1.2f);
+        dl->AddRectFilled(p0, p1, active ? kOnGreenFill : IM_COL32(30, 32, 40, 235), 5.0f);
+        dl->AddRect(p0, p1, active ? kOnGreenFill : IM_COL32(255, 255, 255, 60), 5.0f, 0, 1.2f);
         if (active)
         {
             const ImU32 tick = IM_COL32(10, 30, 22, 255);
@@ -1110,6 +1110,82 @@ namespace NullWidgets
         return changed && !disabled;
     }
 
+    bool V1ToggleRow(const char* id, const char* label, bool* value, const ImVec4& accent, float width)
+    {
+        const float h = 38.0f;
+        ImVec2 pos = ImGui::GetCursorScreenPos();
+        ImVec2 maxPos(pos.x + width, pos.y + h);
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+
+        ImGui::SetCursorScreenPos(pos);
+        ImGui::InvisibleButton(id, ImVec2(width, h));
+        const bool hovered = ImGui::IsItemHovered();
+        bool changed = false;
+        const bool wasOn = value && *value;
+        if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && value)
+        {
+            *value = !(*value);
+            changed = true;
+        }
+        const bool active = value && *value;
+
+        // Rounded grouped row; enabled rows highlight green (UI accent stays crimson).
+        if (active)
+            dl->AddRectFilled(pos, maxPos, kOnGreenSoft, kRowRound);
+        else if (hovered)
+            dl->AddRectFilled(pos, maxPos, IM_COL32(255, 255, 255, 10), kRowRound);
+        if (active)
+            dl->AddRect(pos, maxPos, kOnGreenRim, kRowRound, 0, 1.0f);
+
+        NoteRowEnabled(id, active);
+
+        // Label on the left, vertically centred.
+        const ImU32 textCol = active ? kOnGreenFill
+                                     : NullTheme::U32(NullTheme::TextBright());
+        ImVec2 lSz = ImGui::CalcTextSize(label);
+        dl->AddText(ImVec2(pos.x + 14.0f, pos.y + (h - lSz.y) * 0.5f), textCol, label);
+
+        // Pill switch on the right.
+        const float trackW = 40.0f;
+        const float trackH = 20.0f;
+        const float x1 = maxPos.x - 14.0f;
+        const float x0 = x1 - trackW;
+        const float cy = pos.y + h * 0.5f;
+        const float y0 = cy - trackH * 0.5f;
+
+        static std::unordered_map<ImGuiID, float> s_pillAnim;
+        const ImGuiID key = ImGui::GetID(id);
+        float& a = s_pillAnim[key];
+        const float target = active ? 1.0f : 0.0f;
+        const float dt = (std::min)(0.05f, ImGui::GetIO().DeltaTime);
+        a += (target - a) * (std::min)(1.0f, dt * 16.0f);
+        if (std::fabs(target - a) < 0.002f) a = target;
+        const float t = a;
+
+        if (t > 0.01f)
+        {
+            dl->AddRectFilled(ImVec2(x0 - 2.0f, y0 - 2.0f), ImVec2(x1 + 2.0f, y0 + trackH + 2.0f),
+                              NullTheme::WithAlpha(ImVec4(0.17f, 0.84f, 0.48f, 1.0f), 0.14f * t), (trackH + 4.0f) * 0.5f);
+        }
+        dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y0 + trackH), IM_COL32(52, 55, 64, 236), trackH * 0.5f);
+        if (t > 0.01f)
+            dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y0 + trackH),
+                              NullTheme::WithAlpha(ImVec4(0.17f, 0.84f, 0.48f, 0.92f), t), trackH * 0.5f);
+        const ImU32 rim = t > 0.5f ? NullTheme::WithAlpha(ImVec4(0.29f, 0.87f, 0.50f, 0.95f), t)
+                                   : (hovered ? IM_COL32(255, 255, 255, 70) : IM_COL32(255, 255, 255, 36));
+        dl->AddRect(ImVec2(x0, y0), ImVec2(x1, y0 + trackH), rim, trackH * 0.5f, 0, 1.0f);
+
+        const float r = 7.0f;
+        const float kx = x0 + 3.0f + r + t * (trackW - 6.0f - r * 2.0f);
+        dl->AddCircleFilled(ImVec2(kx, cy), r, t > 0.5f ? IM_COL32(255, 255, 255, 255) : IM_COL32(115, 120, 132, 255), 20);
+
+        if (changed && active && !wasOn)
+            SpawnClickBurst(x1 - trackW * 0.5f, cy);
+
+        ImGui::SetCursorScreenPos(ImVec2(pos.x, maxPos.y + 4.0f));
+        return changed;
+    }
+
     static bool SliderRowImpl(const char* id, const char* label, bool isInt, float* fval, int* ival,
                               float minV, float maxV, const ImVec4& accent, float width,
                               const char* fmt, const char* suffix, bool disabled, const char* disabledTag)
@@ -1150,9 +1226,9 @@ namespace NullWidgets
         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(4.0f, 1.0f));
         ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
         ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 3.0f);
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(12, 30, 24, 255));
-        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(18, 42, 33, 255));
-        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(24, 54, 42, 255));
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(28, 30, 36, 255));
+        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(40, 42, 50, 255));
+        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(50, 53, 62, 255));
         ImGui::PushStyleColor(ImGuiCol_SliderGrab, NullTheme::U32(kSliderRed, 0.95f));
         ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, NullTheme::U32(kSliderRed, 1.0f));
         const std::string sid = HiddenId(id);
@@ -1267,7 +1343,7 @@ namespace NullWidgets
             ImGui::SetNextWindowPos(ImVec2(popX, popY), ImGuiCond_Always);
             ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, 1.0f);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(6.0f, 6.0f));
-            ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(10, 24, 19, 250));
+            ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(16, 17, 22, 252));
             ImGui::PushStyleColor(ImGuiCol_Border, NullTheme::WithAlpha(accent, 0.45f));
             if (ImGui::BeginPopup(popId.c_str()))
             {

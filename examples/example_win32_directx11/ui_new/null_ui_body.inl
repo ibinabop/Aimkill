@@ -201,7 +201,7 @@
             const NullOffsets::TargetInfo tinfo = NullOffsets::ActiveInfo();
             if (!tinfo.connectAvailable)
             {
-                g_nullUI.ShowToast("Objetivo no disponible: Proximamente (Coming Soon)");
+                g_nullUI.ShowToast("Target unavailable: Coming Soon");
                 return;
             }
             const std::string targetPkg = tinfo.packageName;
@@ -365,8 +365,8 @@
                         NullTheme::U32(NullTheme::TextMuted()), sub);
 
             ImGui::PushStyleColor(ImGuiCol_FrameBg, NullTheme::BgInput());
-            ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(0.135f, 0.135f, 0.148f, 1.0f));
-            ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(0.155f, 0.155f, 0.172f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(0.120f, 0.125f, 0.145f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(0.150f, 0.155f, 0.180f, 1.0f));
             ImGui::PushStyleColor(ImGuiCol_Text, NullTheme::TextBright());
             ImGui::PushStyleColor(ImGuiCol_TextDisabled, NullTheme::TextMuted());
             ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12.0f, 10.0f));
@@ -506,8 +506,8 @@
                         NullTheme::U32(NullTheme::TextMuted()), sub);
 
             ImGui::PushStyleColor(ImGuiCol_FrameBg, NullTheme::BgInput());
-            ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(0.135f, 0.135f, 0.148f, 1.0f));
-            ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(0.155f, 0.155f, 0.172f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(0.120f, 0.125f, 0.145f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(0.150f, 0.155f, 0.180f, 1.0f));
             ImGui::PushStyleColor(ImGuiCol_Text, NullTheme::TextBright());
             ImGui::PushStyleColor(ImGuiCol_TextDisabled, NullTheme::TextMuted());
             ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12.0f, 10.0f));
@@ -662,7 +662,8 @@
             if (g_nullUI.tab == NullDashTab::EspConnect)
                 g_nullUI.tab = v1Target ? NullDashTab::Punteria : NullDashTab::Setup;
             if (v1Target && (g_nullUI.tab == NullDashTab::Setup || g_nullUI.tab == NullDashTab::Combat ||
-                             g_nullUI.tab == NullDashTab::Vision || g_nullUI.tab == NullDashTab::Gear))
+                             g_nullUI.tab == NullDashTab::Vision || g_nullUI.tab == NullDashTab::Gear ||
+                             g_nullUI.tab == NullDashTab::Cuenta))
                 g_nullUI.tab = NullDashTab::Punteria;
             if (!v1Target && IsV1Tab(g_nullUI.tab))
                 g_nullUI.tab = NullDashTab::Setup;
@@ -673,10 +674,10 @@
         winAction = NullSim::DrawDashboardHeader(dl, g_nullUI, g_nullFonts, accent);
 
         // Task 5: content pane shifted right of the vertical sidebar (sidebar 16..188 + divider).
-        const float padX   = 208.0f;
+        const float padX   = 24.0f;
         const float colGap = 20.0f;
-        const float bodyY  = 74.0f;
-        const float bodyH  = winH - bodyY - 30.0f;
+        const float bodyY  = 70.0f;
+        const float bodyH  = winH - bodyY - 64.0f;
         const float bodyW  = winW - padX - 20.0f;
 
         // Task 4: manual APK target block (single dropdown + one Inject/Disconnect button).
@@ -694,12 +695,12 @@
             ApkBridge_SetTargetPackage(kApkPkgs[idx]);
 
             ImGui::SetCursorScreenPos(ImVec2(bx, by));
-            NullWidgets::DropdownRow("##lx_apk_tgt", "Objetivo APK", kApkTargets, 4, &g_nullUI.apkTarget, accent, bw, false);
+            NullWidgets::DropdownRow("##lx_apk_tgt", "APK Target", kApkTargets, 4, &g_nullUI.apkTarget, accent, bw, false);
 
             float y2 = ImGui::GetCursorScreenPos().y + 4.0f;
             ImGui::SetCursorScreenPos(ImVec2(bx, y2));
             const bool apkConn = ApkBridge_IsConnected();
-            const char* btnLabel = ApkBridge_IsInjecting() ? "INYECTANDO..." : (apkConn ? "Desconectar" : "Inyectar");
+            const char* btnLabel = ApkBridge_IsInjecting() ? "INJECTING..." : (apkConn ? "Disconnect" : "Inject");
             if (NullWidgets::ActionButton("##lx_apk_inj", btnLabel, accent, ImVec2(220.0f, 36.0f), true))
             {
                 if (apkConn)
@@ -715,7 +716,7 @@
             }
 
             dl->AddText(ImVec2(bx + 232.0f, y2 + 9.0f), apkConn ? NullTheme::U32(accent) : NullTheme::U32(NullTheme::TextMuted()),
-                        apkConn ? ApkBridge_StatusText() : "Desconectado");
+                        apkConn ? ApkBridge_StatusText() : "Disconnected");
             ImGui::SetCursorScreenPos(ImVec2(bx, y2 + 44.0f));
         };
 
@@ -773,10 +774,10 @@
             ImVec2 cMin(cardX, cardY), cMax(cardX + cardW, cardY + 190.0f);
             cdl->AddRect(ImVec2(cMin.x - 3.0f, cMin.y - 3.0f), ImVec2(cMax.x + 3.0f, cMax.y + 3.0f),
                          NullTheme::WithAlpha(accent, 0.12f), 19.0f, 0, 5.0f);
-            cdl->AddRectFilled(cMin, cMax, IM_COL32(13, 32, 25, 178), 16.0f);
+            cdl->AddRectFilled(cMin, cMax, IM_COL32(13, 14, 19, 230), 16.0f);
             cdl->AddRectFilledMultiColor(ImVec2(cMin.x + 12.0f, cMin.y + 1.0f), ImVec2(cMax.x - 12.0f, cMin.y + 30.0f),
-                IM_COL32(220, 255, 235, 14), IM_COL32(220, 255, 235, 14), IM_COL32(220, 255, 235, 0), IM_COL32(220, 255, 235, 0));
-            cdl->AddRect(cMin, cMax, IM_COL32(185, 255, 222, 44), 16.0f, 0, 1.0f);
+                IM_COL32(255, 255, 255, 14), IM_COL32(255, 255, 255, 14), IM_COL32(255, 255, 255, 0), IM_COL32(255, 255, 255, 0));
+            cdl->AddRect(cMin, cMax, IM_COL32(255, 255, 255, 36), 16.0f, 0, 1.0f);
             cdl->AddText(boldF, 13.0f, ImVec2(cardX + 22.0f, cardY + 20.0f), NullTheme::WithAlpha(accent, 0.92f), "CONNECT LIB");
 
             ImGui::SetCursorScreenPos(ImVec2(cardX + 22.0f, cardY + 48.0f));
@@ -806,7 +807,7 @@
             static const char* kExtTargets[] = { "Free Fire v7a (OB56)", "Free Fire Play Store (v8a)" };
             NullWidgets::SectionHeader(cdl, boldF, "AOB Externo (OB56)", "", ImVec2(col1X, originY + 4.0f), accent);
             ImGui::SetCursorScreenPos(ImVec2(col1X, originY + 34.0f));
-            NullWidgets::DropdownRow("##lx_ext_target", "Objetivo AOB", kExtTargets, 2, &s_extTarget, accent, colW, false);
+            NullWidgets::DropdownRow("##lx_ext_target", "AOB Target", kExtTargets, 2, &s_extTarget, accent, colW, false);
 
             int idxs[64];
             int n = 0;
@@ -878,7 +879,7 @@
             static bool s_pauseAim = false;
             s_pauseAim = MemoryHex::pauseaimbot;
             ImGui::SetCursorScreenPos(ImVec2(col1X, ay));
-            if (NullWidgets::ToggleRow("##lx_aim_pause", "Pausar Aimbot", &s_pauseAim, accent, colW))
+            if (NullWidgets::ToggleRow("##lx_aim_pause", "Pause Aimbot", &s_pauseAim, accent, colW))
                 MemoryHex::pauseaimbot = s_pauseAim;
             ay = ImGui::GetCursorScreenPos().y;
 
@@ -899,14 +900,14 @@
             static bool s_igBot = false;
             s_igBot = MemoryHex::igbot;
             ImGui::SetCursorScreenPos(ImVec2(col1X, ay));
-            if (NullWidgets::ToggleRow("##lx_aim_igb", "Ignorar Bots", &s_igBot, accent, colW))
+            if (NullWidgets::ToggleRow("##lx_aim_igb", "Ignore Bots", &s_igBot, accent, colW))
                 MemoryHex::igbot = s_igBot;
             ay = ImGui::GetCursorScreenPos().y;
 
-            static const char* kScanModes[] = { "Rapido", "Suave" };
+            static const char* kScanModes[] = { "Fast", "Smooth" };
             int scanIdx = MemoryHex::smoothinject ? 1 : 0;
             ImGui::SetCursorScreenPos(ImVec2(col1X, ay));
-            if (NullWidgets::SelectorRow("##lx_aim_scan", "Escaneo", kScanModes, 2, &scanIdx, accent, colW, true))
+            if (NullWidgets::SelectorRow("##lx_aim_scan", "Scan Mode", kScanModes, 2, &scanIdx, accent, colW, true))
             {
                 MemoryHex::fastinject = (scanIdx == 0);
                 MemoryHex::smoothinject = (scanIdx == 1);
@@ -925,7 +926,7 @@
                 Smarty_SetDragWriteDelay(delayVal);
 
             // Column 2: one-shot SmartyMemory pattern patches (emulator process, no bridge).
-            NullWidgets::SectionHeader(cdl, boldF, "Memoria Directa", "", ImVec2(col2X, originY + 4.0f), accent);
+            NullWidgets::SectionHeader(cdl, boldF, "Direct Memory", "", ImVec2(col2X, originY + 4.0f), accent);
             ImGui::SetCursorScreenPos(ImVec2(col2X, originY + 34.0f));
             struct PatchBtn { const char* id; const char* label; void (*fn)(); };
             static const PatchBtn kPatches[] = {
@@ -978,7 +979,7 @@
         if (v1TabIdx >= 0)
         {
             float vy = originY + 2.0f;
-            NullV1::DrawTab(v1TabIdx, originX, vy, availW, accent, &g_nullUI.language);
+            NullV1::DrawTab(v1TabIdx, originX, vy, availW, colGap, accent, &g_nullUI.language);
         }
         // -----------------------------------------------------------------
         // TAB 0: SETUP (Connect Lib / Stop ESP, Refresh, Kill, Telemetry)
@@ -1652,7 +1653,7 @@
 
             ImVec2 avMin(cardMin.x + 18.0f, cardMin.y + 18.0f);
             ImVec2 avMax(avMin.x + 84.0f, avMin.y + 84.0f);
-            cdl->AddRectFilled(avMin, avMax, IM_COL32(4, 4, 6, 255), NullTheme::kSmallRounding);
+            cdl->AddRectFilled(avMin, avMax, IM_COL32(15, 16, 20, 255), NullTheme::kSmallRounding);
             if (g_nullTex.operatorAvatar.IsValid())
             {
                 // Center-crop to square so portrait photos never stretch
@@ -1739,20 +1740,20 @@
             ImGui::SetCursorScreenPos(ImVec2(col2X, ImGui::GetCursorScreenPos().y));
             NullWidgets::KeybindRow("##lx_cfg_hmk", "Hide Menu Key", &menu_key, accent, colW, g_nullUI);
 
-            // Task 5: language selector (default Spanish)
+            // Task 5: language selector (default English)
             static const char* kLangsCfg[] = { "Espa\303\261ol", "English", "Portugu\303\252s", "\340\244\271\340\244\277\340\244\250\340\245\215\340\244\246\340\245\200", "\330\247\331\204\330\271\330\261\330\250\331\212\330\251" };
             ImGui::SetCursorScreenPos(ImVec2(col2X, ImGui::GetCursorScreenPos().y));
-            NullWidgets::DropdownRow("##lx_cfg_lang", "Idioma", kLangsCfg, 5, &g_nullUI.language, accent, colW, false);
+            NullWidgets::DropdownRow("##lx_cfg_lang", "Language", kLangsCfg, 5, &g_nullUI.language, accent, colW, false);
 
             // Task 3: active target summary
             ImGui::SetCursorScreenPos(ImVec2(col2X, ImGui::GetCursorScreenPos().y));
             {
                 const auto& ti = NullOffsets::ActiveInfo();
                 float ty = ImGui::GetCursorScreenPos().y + 4.0f;
-                cdl->AddText(boldF, 13.0f, ImVec2(col2X, ty), NullTheme::U32(NullTheme::TextMuted()), "Objetivo");
+                cdl->AddText(boldF, 13.0f, ImVec2(col2X, ty), NullTheme::U32(NullTheme::TextMuted()), "Target");
                 cdl->AddText(boldF, 13.0f, ImVec2(col2X + 90.0f, ty), NullTheme::U32(accent), ti.label);
                 ty += 20.0f;
-                cdl->AddText(boldF, 13.0f, ImVec2(col2X, ty), NullTheme::U32(NullTheme::TextMuted()), "Paquete");
+                cdl->AddText(boldF, 13.0f, ImVec2(col2X, ty), NullTheme::U32(NullTheme::TextMuted()), "Package");
                 cdl->AddText(boldF, 13.0f, ImVec2(col2X + 90.0f, ty), NullTheme::U32(NullTheme::TextBright()), ti.packageName);
                 ty += 20.0f;
                 char offBuf[64];
@@ -1766,7 +1767,7 @@
         {
             const int va = static_cast<int>((1.0f - g_nullUI.tabReveal) * 255.0f);
             cdl->AddRectFilled(ImVec2(padX, bodyY), ImVec2(padX + bodyW, bodyY + bodyH),
-                               IM_COL32(5, 11, 9, va), 12.0f);
+                               IM_COL32(6, 6, 8, va), 12.0f);
         }
 
         ImGui::EndChild();
@@ -1834,28 +1835,28 @@
             ImGui::SetNextWindowSize(ImVec2(420.0f, 0.0f), ImGuiCond_Always);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 10.0f);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(20.0f, 18.0f));
-            ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(9, 22, 17, 250));
+            ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(14, 15, 20, 252));
             ImGui::PushStyleColor(ImGuiCol_Border, NullTheme::U32(accent, 0.65f));
             ImGui::PushStyleColor(ImGuiCol_Text, NullTheme::U32(NullTheme::TextBright()));
             if (ImGui::BeginPopupModal("##null_update_popup", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove))
             {
                 const std::string latest = LatestLabel();
                 ImGui::PushStyleColor(ImGuiCol_Text, NullTheme::U32(accent));
-                ImGui::TextUnformatted("ACTUALIZACION DISPONIBLE");
+                ImGui::TextUnformatted("UPDATE AVAILABLE");
                 ImGui::PopStyleColor();
                 ImGui::Spacing();
-                ImGui::Text("Nueva version %s lista (actual v%s).", latest.empty() ? "?" : latest.c_str(), kAppVersion);
-                ImGui::TextUnformatted("Actualiza para recibir las ultimas funciones y offsets.");
+                ImGui::Text("New version %s is ready (current v%s).", latest.empty() ? "?" : latest.c_str(), kAppVersion);
+                ImGui::TextUnformatted("Update to receive the latest features and offsets.");
                 ImGui::Spacing();
                 ImGui::Spacing();
-                if (ImGui::Button("Actualizar", ImVec2(180.0f, 34.0f)))
+                if (ImGui::Button("Update", ImVec2(180.0f, 34.0f)))
                 {
                     ::ShellExecuteA(nullptr, "open", kUpdateLink, nullptr, nullptr, SW_SHOWNORMAL);
                     us.dismissed = true;
                     ImGui::CloseCurrentPopup();
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("Despues", ImVec2(180.0f, 34.0f)))
+                if (ImGui::Button("Later", ImVec2(180.0f, 34.0f)))
                 {
                     us.dismissed = true;
                     ImGui::CloseCurrentPopup();

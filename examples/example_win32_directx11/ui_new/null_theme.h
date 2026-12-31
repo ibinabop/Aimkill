@@ -20,27 +20,27 @@ namespace NullTheme
     constexpr const char* kTagline     = "ESCAPELESS";
     constexpr const char* kVersionText = "Version : v1.0";
 
-    // Green aurora / glass palette (NULL redesign)
-    inline ImVec4 BgMain()       { return ImVec4(0.020f, 0.035f, 0.029f, 1.00f); } // #050907 deep aurora black
-    inline ImVec4 BgLoginRight() { return ImVec4(0.027f, 0.043f, 0.036f, 1.00f); }
-    inline ImVec4 BgCard()       { return ImVec4(0.047f, 0.078f, 0.063f, 0.72f); } // translucent glass
-    inline ImVec4 BgCardHover()  { return ImVec4(0.078f, 0.130f, 0.104f, 0.80f); }
-    inline ImVec4 BgInput()      { return ImVec4(0.031f, 0.055f, 0.044f, 0.90f); }
-    inline ImVec4 BgButton()     { return ImVec4(0.055f, 0.098f, 0.078f, 0.92f); }
-    inline ImVec4 BgButtonHov()  { return ImVec4(0.086f, 0.150f, 0.118f, 0.95f); }
+    // Black glass palette with crimson accent + subtle red bottom glow
+    inline ImVec4 BgMain()       { return ImVec4(0.025f, 0.026f, 0.032f, 1.00f); } // near-black #060709
+    inline ImVec4 BgLoginRight() { return ImVec4(0.040f, 0.042f, 0.050f, 1.00f); }
+    inline ImVec4 BgCard()       { return ImVec4(0.070f, 0.074f, 0.086f, 0.78f); } // dark glass card
+    inline ImVec4 BgCardHover()  { return ImVec4(0.105f, 0.110f, 0.130f, 0.88f); }
+    inline ImVec4 BgInput()      { return ImVec4(0.100f, 0.104f, 0.120f, 0.95f); }
+    inline ImVec4 BgButton()     { return ImVec4(0.085f, 0.089f, 0.105f, 0.92f); }
+    inline ImVec4 BgButtonHov()  { return ImVec4(0.135f, 0.140f, 0.165f, 0.95f); }
 
-    inline ImVec4 BorderDim()    { return ImVec4(0.680f, 0.980f, 0.800f, 0.16f); } // thin light glass border
-    inline ImVec4 BorderHover()  { return ImVec4(0.680f, 0.980f, 0.800f, 0.34f); }
-    inline ImVec4 TextBright()   { return ImVec4(0.930f, 0.985f, 0.955f, 1.00f); }
-    inline ImVec4 TextMuted()    { return ImVec4(0.620f, 0.720f, 0.665f, 1.00f); }
-    inline ImVec4 TextSubtle()   { return ImVec4(0.420f, 0.520f, 0.465f, 1.00f); }
-    inline ImVec4 ToggleOff()    { return ImVec4(0.260f, 0.360f, 0.310f, 0.95f); }
-    inline ImVec4 SwatchOff()    { return ImVec4(0.300f, 0.400f, 0.350f, 1.00f); }
+    inline ImVec4 BorderDim()    { return ImVec4(1.000f, 1.000f, 1.000f, 0.10f); } // thin glass border
+    inline ImVec4 BorderHover()  { return ImVec4(1.000f, 1.000f, 1.000f, 0.22f); }
+    inline ImVec4 TextBright()   { return ImVec4(0.940f, 0.950f, 0.970f, 1.00f); }
+    inline ImVec4 TextMuted()    { return ImVec4(0.620f, 0.640f, 0.700f, 1.00f); }
+    inline ImVec4 TextSubtle()   { return ImVec4(0.420f, 0.440f, 0.500f, 1.00f); }
+    inline ImVec4 ToggleOff()    { return ImVec4(0.200f, 0.210f, 0.250f, 0.95f); }
+    inline ImVec4 SwatchOff()    { return ImVec4(0.300f, 0.320f, 0.370f, 1.00f); }
 
     // Aurora accents (green-only theme)
-    inline ImVec4 AuroraGreen()  { return ImVec4(0.235f, 0.925f, 0.610f, 1.00f); } // #3CEB9C
-    inline ImVec4 AuroraTeal()   { return ImVec4(0.110f, 0.780f, 0.690f, 1.00f); } // #1CC7B0
-    inline ImVec4 AuroraLime()   { return ImVec4(0.560f, 0.980f, 0.620f, 1.00f); } // #8FFA9E
+    inline ImVec4 AuroraGreen()  { return ImVec4(0.235f, 0.925f, 0.610f, 1.00f); }
+    inline ImVec4 AuroraTeal()   { return ImVec4(0.110f, 0.780f, 0.690f, 1.00f); }
+    inline ImVec4 AuroraLime()   { return ImVec4(0.560f, 0.980f, 0.620f, 1.00f); }
     inline ImVec4 MissingRed()   { return ImVec4(1.000f, 0.330f, 0.360f, 1.00f); } // missing dot / errors only
 
     inline ImU32 U32(const ImVec4& c, float alphaMul = 1.0f)
@@ -147,7 +147,7 @@ struct NullUIState
     bool        connectedNow = false;
     float       tabReveal    = 0.0f;
     int          apkSubTab = 0; // 0 = AIMKILL, 1 = MISC, 2 = LOOK
-    int          language = 0;  // 0 = Espanol (default), 1 = English, 2 = Portugues, 3 = Hindi, 4 = Arabic
+    int          language = 1;  // 1 = English (default), 0 = Espanol, 2 = Portugues, 3 = Hindi, 4 = Arabic
     int          apkTarget = 0; // Task 4 manual APK target index (0..3)
     bool         showPassword = false;
     bool         autoSave     = true;

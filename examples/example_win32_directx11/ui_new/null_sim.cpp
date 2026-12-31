@@ -316,7 +316,7 @@ namespace NullSim
 
         // Right panel fill
         dl->AddRectFilled(ImVec2(leftW, 0), ImVec2(winW, winH), NullTheme::U32(NullTheme::BgLoginRight()));
-        dl->AddLine(ImVec2(leftW, 0), ImVec2(leftW, winH), IM_COL32(26, 26, 30, 255), 1.0f);
+        dl->AddLine(ImVec2(leftW, 0), ImVec2(leftW, winH), IM_COL32(28, 29, 36, 255), 1.0f);
         dl->AddText(regF, 12.5f, ImVec2(leftW + 22.0f, 18.0f), NullTheme::U32(NullTheme::TextMuted()), NullTheme::kVersionText);
     }
 
@@ -329,7 +329,7 @@ namespace NullSim
         dl->AddRectFilled(ImVec2(0, 0), ImVec2(winW, winH), NullTheme::U32(NullTheme::BgMain()));
         DrawPetals(dl, state);
 
-        NullWidgets::DrawBrandTitle(dl, ImVec2(40.0f, 20.0f), 32.0f, fonts.brand, IM_COL32(252, 252, 255, 255), false);
+        NullWidgets::DrawBrandTitle(dl, ImVec2(40.0f, 20.0f), 32.0f, fonts.brand, NullTheme::U32(NullTheme::TextBright()), false);
         int action = NullWidgets::DrawWindowControls(dl, ImVec2(winW, 0), 48.0f, false, state, accent);
 
         if (textures.toriiGate.IsValid())
@@ -373,7 +373,7 @@ namespace NullSim
         const float barY = winH - 3.0f;
         const float barW = 54.0f;
         const float travelX = winW * (0.34f + 0.16f * std::sin(state.shurikenAngle * 0.5f));
-        dl->AddRectFilled(ImVec2(0, barY), ImVec2(winW, winH), IM_COL32(30, 18, 24, 255));
+        dl->AddRectFilled(ImVec2(0, barY), ImVec2(winW, winH), IM_COL32(24, 25, 31, 255));
         dl->AddRectFilled(ImVec2(travelX, barY), ImVec2(travelX + barW, winH), NullTheme::U32(accent));
         dl->AddRect(ImVec2(0, 0), ImVec2(winW, winH), NullTheme::WithAlpha(accent, 0.72f), 0.0f, 0, 1.4f);
         return action;
@@ -388,7 +388,7 @@ namespace NullSim
         dl->AddRectFilled(ImVec2(0, 0), ImVec2(winW, winH), NullTheme::U32(NullTheme::BgMain()));
         DrawPetals(dl, state);
 
-        NullWidgets::DrawBrandTitle(dl, ImVec2(40.0f, 20.0f), 32.0f, fonts.brand, IM_COL32(252, 252, 255, 255), false);
+        NullWidgets::DrawBrandTitle(dl, ImVec2(40.0f, 20.0f), 32.0f, fonts.brand, NullTheme::U32(NullTheme::TextBright()), false);
         outWinAction = NullWidgets::DrawWindowControls(dl, ImVec2(winW, 0), 48.0f, false, state, accent);
 
         int clicked = 0;
@@ -442,7 +442,7 @@ namespace NullSim
     // Small drifting snowflakes behind the glass UI (replaces the old big glow blobs).
     static void DrawAuroraBackdrop(ImDrawList* dl, float winW, float winH, float t)
     {
-        dl->AddRectFilled(ImVec2(0, 0), ImVec2(winW, winH), IM_COL32(5, 11, 9, 255), NullTheme::kMainRounding);
+        dl->AddRectFilled(ImVec2(0, 0), ImVec2(winW, winH), NullTheme::U32(NullTheme::BgMain()), NullTheme::kMainRounding);
         constexpr int kFlakes = 56;
         struct Flake { float x, y, fall, size, phase, sway; };
         static Flake kSnow[kFlakes];
@@ -468,9 +468,9 @@ namespace NullSim
             const float y = std::fmod(f.y + t * f.fall, winH + 8.0f) - 4.0f;
             const float x = std::fmod(f.x + std::sin(t * 0.7f + f.phase) * f.sway + winW, winW);
             const float tw = 0.55f + 0.45f * std::sin(t * 1.1f + f.phase * 2.0f);
-            const int a = static_cast<int>(70.0f + 110.0f * tw);
-            dl->AddCircleFilled(ImVec2(x, y), f.size * 2.1f, IM_COL32(214, 226, 238, a / 6), 8);
-            dl->AddCircleFilled(ImVec2(x, y), f.size, IM_COL32(242, 247, 252, a), 8);
+            const int a = static_cast<int>(45.0f + 80.0f * tw);
+            dl->AddCircleFilled(ImVec2(x, y), f.size * 2.1f, IM_COL32(180, 190, 214, a / 5), 8);
+            dl->AddCircleFilled(ImVec2(x, y), f.size, IM_COL32(190, 200, 222, a), 8);
         }
     }
 
@@ -482,7 +482,7 @@ namespace NullSim
         DrawAuroraBackdrop(dl, winW, winH, static_cast<float>(ImGui::GetTime()));
 
         // Brand left
-        NullWidgets::DrawBrandTitle(dl, ImVec2(32.0f, 20.0f), 30.0f, fonts.brand, IM_COL32(238, 255, 246, 255), false);
+        NullWidgets::DrawBrandTitle(dl, ImVec2(32.0f, 20.0f), 30.0f, fonts.brand, NullTheme::U32(NullTheme::TextBright()), false);
 
         // Window controls far right
         int action = NullWidgets::DrawWindowControls(dl, ImVec2(winW, 0), 40.0f, false, state, accent);
@@ -505,19 +505,22 @@ namespace NullSim
             { NullDashTab::BrutalAim, "Brutal Aim", "Brutal Aim", "Brutal Aim", "Brutal Aim", "Brutal Aim" },
             { NullDashTab::ExtAob, "AOB Externo", "External AOB", "AOB Externo", "AOB Externo", "AOB Externo" },
         };
-        // NULL V1 version tabs (FF v7a after connect).
+        // NULL V1 version tabs (FF v7a after connect), grouped like V1:
+        // PRINCIPAL (Puntería, ESP), HERRAMIENTAS (Exploits, Brutal, Red),
+        // SISTEMA (Cuenta, Ajustes, Interfaz, Teclas) + EXTERNO (native tools).
         static const SideItem kV1Main[] = {
             { NullDashTab::Punteria, "Punter\303\255a", "Aim", "Mira", "\340\244\250\340\244\277\340\244\266\340\244\276\340\244\250\340\244\276", "\330\247\331\204\330\252\330\265\331\210\331\212\330\250" },
-            { NullDashTab::Exploits, "Exploits", "Exploits", "Exploits", "\340\244\266\340\245\213\340\244\267", "\330\247\331\204\330\247\330\263\330\252\330\272\331\204\330\247\331\204\330\247\330\252" },
             { NullDashTab::Esp, "ESP", "ESP", "ESP", "ESP", "ESP" },
+        };
+        static const SideItem kV1Tools[] = {
+            { NullDashTab::Exploits, "Exploits", "Exploits", "Exploits", "\340\244\266\340\245\213\340\244\267", "\330\247\331\204\330\247\330\263\330\252\330\272\331\204\330\247\331\204\330\247\330\252" },
             { NullDashTab::Brutal, "Brutal", "Brutal", "Brutal", "\340\244\254\340\245\215\340\244\260\340\245\201\340\244\237\340\244\262", "\330\271\331\206\331\201" },
             { NullDashTab::Red, "Red", "Network", "Rede", "\340\244\250\340\245\207\340\244\237\340\244\265\340\244\260\340\245\215\340\244\225", "\330\247\331\204\330\264\330\250\331\203\330\251" },
         };
         static const SideItem kV1System[] = {
-            { NullDashTab::Teclas, "Teclas", "Keys", "Teclas", "\340\244\225\340\245\201\340\244\202\340\244\234\340\244\277\340\244\257\340\244\276\340\244\201", "\330\247\331\204\331\205\331\201\330\252\330\247\330\255" },
-            { NullDashTab::Cuenta, "Cuenta", "Account", "Conta", "\340\244\226\340\244\276\340\244\244\340\244\276", "\330\247\331\204\330\255\330\263\330\247\330\250" },
             { NullDashTab::Ajustes, "Ajustes", "Settings", "Ajustes", "\340\244\270\340\245\207\340\244\237\340\244\277\340\244\202\340\244\227", "\330\247\331\204\330\245\330\271\330\257\330\247\330\257\330\247\330\252" },
             { NullDashTab::Interfaz, "Interfaz", "Interface", "Interface", "\340\244\207\340\240\245\340\244\237\340\244\260\340\244\253\340\245\207\340\244\270", "\330\247\331\204\331\210\330\247\330\254\331\207\330\251" },
+            { NullDashTab::Teclas, "Teclas", "Keys", "Teclas", "\340\244\225\340\245\201\340\244\202\340\244\234\340\244\277\340\244\257\340\244\276\340\244\201", "\330\247\331\204\331\205\331\201\330\252\330\247\330\255" },
         };
         // Non-v7a targets after connect: Aimkill GENERAL tabs minus APK (APK -> Brutal Aim).
         static const SideItem kAkGeneral[] = {
@@ -533,14 +536,14 @@ namespace NullSim
             { NullDashTab::Gear, "Ajustes", "Gear", "Ajustes", "\340\244\270\340\245\207\340\244\237\340\244\277\340\244\202\340\244\227", "\330\247\331\204\330\245\330\271\330\257\330\247\330\257\330\247\330\252" },
         };
 
-        static const char* kCapEs[] = { "PRINCIPAL", "EXTERNO", "SISTEMA", "GENERAL" };
-        static const char* kCapEn[] = { "MAIN", "EXTERNAL", "SYSTEM", "GENERAL" };
-        static const char* kCapPt[] = { "PRINCIPAL", "EXTERNO", "SISTEMA", "GERAL" };
-        static const char* kCapHi[] = { "\340\244\256\340\245\201\340\244\226\340\245\215\340\244\257", "\340\244\254\340\244\276\340\244\271\340\244\260\340\245\200", "\340\244\270\340\244\277\340\244\270\340\245\215\340\244\237\340\244\256", "\340\244\270\340\244\276\340\244\256\340\244\276\340\244\250\340\245\215\340\244\257" };
-        static const char* kCapAr[] = { "\330\247\331\204\330\261\330\246\331\212\330\263\331\212", "\330\256\330\247\330\261\330\254\331\212", "\330\247\331\204\331\206\330\270\330\247\331\205", "\330\247\331\204\330\271\330\247\331\205" };
+        static const char* kCapEs[] = { "PRINCIPAL", "HERRAMIENTAS", "SISTEMA", "GENERAL", "EXTERNO" };
+        static const char* kCapEn[] = { "MAIN", "TOOLS", "SYSTEM", "GENERAL", "EXTERNAL" };
+        static const char* kCapPt[] = { "PRINCIPAL", "FERRAMENTAS", "SISTEMA", "GERAL", "EXTERNO" };
+        static const char* kCapHi[] = { "\340\244\256\340\245\201\340\244\226\340\245\215\340\244\257", "\340\244\211\340\244\252\340\244\225\340\244\260\340\244\243", "\340\244\270\340\244\277\340\244\270\340\245\215\340\244\237\340\244\256", "\340\244\270\340\244\276\340\244\256\340\244\276\340\244\250\340\245\215\340\244\257", "\340\244\254\340\244\276\340\244\271\340\244\260\340\245\200" };
+        static const char* kCapAr[] = { "\330\247\331\204\330\261\330\246\331\212\330\263\331\212", "\330\247\331\204\330\243\330\257\331\210\330\247\330\252", "\330\247\331\204\331\206\330\270\330\247\331\205", "\330\247\331\204\330\271\330\247\331\205", "\330\256\330\247\330\261\330\254\331\212" };
 
         struct SideGroup { int capIdx; const SideItem* items; int count; };
-        SideGroup groups[3];
+        SideGroup groups[4];
         int groupCount = 0;
         if (!connected)
         {
@@ -549,135 +552,81 @@ namespace NullSim
         }
         else if (NullOffsets::ActiveTarget() == NullOffsets::TargetId::FF_V7A)
         {
-            groups[0] = { 0, kV1Main, 5 };
-            groups[1] = { 1, kExternal, 3 };
-            groups[2] = { 2, kV1System, 4 };
-            groupCount = 3;
+            groups[0] = { 0, kV1Main, 2 };
+            groups[1] = { 1, kV1Tools, 3 };
+            groups[2] = { 2, kV1System, 3 };
+            groups[3] = { 4, kExternal, 3 };
+            groupCount = 4;
         }
         else
         {
             const bool limited = NullOffsets::ActiveInfo().patternAimbotOnly;
             groups[0] = { 3, limited ? kAkLimited : kAkGeneral, limited ? 2 : 5 };
-            groups[1] = { 1, kExternal, 3 };
+            groups[1] = { 4, kExternal, 3 };
             groupCount = 2;
         }
 
-        const float sbH = winH - kSidebarY - 16.0f;
-        const float itemH = 30.0f;
-        const float itemX = kSidebarX + 8.0f;
-        const float itemW = kSidebarW - 16.0f;
-
-        // Layout pass (no ImGui calls) so the sliding pill can be drawn under the labels.
-        struct PlacedItem { const SideItem* it; float y; };
-        struct PlacedCap { int capIdx; float y; };
-        PlacedItem placed[24];
-        PlacedCap caps[6];
-        int placedN = 0, capsN = 0;
-        float ty = kSidebarY + 14.0f;
+        // Clean, compact bottom tab bar: flat dark pills + crimson highlight on the selected tab.
+        struct FlatTab { const SideItem* it; };
+        FlatTab items[24];
+        int itemCount = 0;
         for (int g = 0; g < groupCount; ++g)
-        {
-            caps[capsN++] = { groups[g].capIdx, ty };
-            ty += 20.0f;
-            for (int i = 0; i < groups[g].count; ++i)
-            {
-                placed[placedN++] = { &groups[g].items[i], ty };
-                ty += itemH + 2.0f;
-            }
-            ty += 8.0f;
-        }
+            for (int i = 0; i < groups[g].count && itemCount < 24; ++i)
+                items[itemCount++] = { &groups[g].items[i] };
+        if (itemCount <= 0) return action;
 
-        // Glass sidebar card with soft green glow.
-        dl->AddRect(ImVec2(kSidebarX - 2.5f, kSidebarY - 2.5f), ImVec2(kSidebarX + kSidebarW + 2.5f, kSidebarY + sbH + 2.5f),
-                    NullTheme::WithAlpha(accent, 0.11f), 19.0f, 0, 4.0f);
-        dl->AddRectFilled(ImVec2(kSidebarX, kSidebarY), ImVec2(kSidebarX + kSidebarW, kSidebarY + sbH), IM_COL32(10, 24, 19, 198), 16.0f);
-        dl->AddRectFilledMultiColor(ImVec2(kSidebarX + 12.0f, kSidebarY + 1.0f), ImVec2(kSidebarX + kSidebarW - 12.0f, kSidebarY + 28.0f),
-            IM_COL32(210, 255, 232, 12), IM_COL32(210, 255, 232, 12), IM_COL32(210, 255, 232, 0), IM_COL32(210, 255, 232, 0));
-        dl->AddRect(ImVec2(kSidebarX, kSidebarY), ImVec2(kSidebarX + kSidebarW, kSidebarY + sbH), IM_COL32(185, 255, 222, 40), 16.0f, 0, 1.0f);
+        const float barX = 16.0f;
+        const float barH = 44.0f;
+        const float barY = winH - barH - 12.0f;
+        const float barW = winW - 32.0f;
+        // Subtle red glow bleeding out from under the bar.
+        dl->AddRect(ImVec2(barX + 90.0f, barY + barH - 4.0f), ImVec2(barX + barW - 90.0f, barY + barH + 4.0f),
+                    NullTheme::WithAlpha(accent, 0.20f), 10.0f, 0, 7.0f);
+        dl->AddRectFilled(ImVec2(barX, barY), ImVec2(barX + barW, barY + barH), IM_COL32(10, 11, 14, 244), 12.0f);
+        dl->AddRect(ImVec2(barX, barY), ImVec2(barX + barW, barY + barH), IM_COL32(255, 255, 255, 22), 12.0f, 0, 1.0f);
 
-        // Sliding green gradient tab pill.
-        const PlacedItem* activeItem = nullptr;
-        for (int i = 0; i < placedN; ++i)
-            if (placed[i].it->tab == state.tab) activeItem = &placed[i];
-        static float s_pillY = 0.0f;
-        static bool s_pillInit = false;
-        if (activeItem)
-        {
-            const float targetY = activeItem->y;
-            if (!s_pillInit) { s_pillY = targetY; s_pillInit = true; }
-            else
-            {
-                const float dt = (std::min)(0.05f, ImGui::GetIO().DeltaTime);
-                s_pillY += (targetY - s_pillY) * (std::min)(1.0f, dt * 15.0f);
-            }
-            const float pa = reveal;
-            ImVec2 pMin(itemX, s_pillY), pMax(itemX + itemW, s_pillY + itemH);
-            dl->AddRect(ImVec2(pMin.x - 1.5f, pMin.y - 1.5f), ImVec2(pMax.x + 1.5f, pMax.y + 1.5f),
-                        NullTheme::WithAlpha(accent, 0.15f * pa), 13.0f, 0, 3.0f);
-            dl->AddRectFilled(pMin, pMax, NullTheme::WithAlpha(accent, 0.15f * pa), 10.0f);
-            dl->AddRectFilledMultiColor(ImVec2(pMin.x + 8.0f, pMin.y + 1.0f), ImVec2(pMax.x - 8.0f, pMax.y - 1.0f),
-                NullTheme::WithAlpha(accent, 0.34f * pa), NullTheme::WithAlpha(accent, 0.04f * pa),
-                NullTheme::WithAlpha(accent, 0.04f * pa), NullTheme::WithAlpha(accent, 0.34f * pa));
-            dl->AddRect(pMin, pMax, NullTheme::WithAlpha(accent, 0.80f * pa), 10.0f, 0, 1.0f);
-            dl->AddRectFilled(ImVec2(pMin.x + 4.0f, pMin.y + 8.0f), ImVec2(pMin.x + 6.5f, pMax.y - 8.0f),
-                              NullTheme::WithAlpha(accent, 0.95f * pa), 1.25f);
-        }
-
+        const float pad = 5.0f;
+        const float gap = 4.0f;
+        const float itemW = (barW - pad * 2.0f - gap * (itemCount - 1)) / static_cast<float>(itemCount);
+        const float itemH = barH - pad * 2.0f;
+        const float itemY = barY + pad;
         ImFont* boldF = fonts.bold ? fonts.bold : ImGui::GetFont();
         ImGui::PushFont(boldF);
-
-        for (int i = 0; i < capsN; ++i)
+        for (int i = 0; i < itemCount; ++i)
         {
-            const int ci = caps[i].capIdx;
-            const char* cap = LangPick(state, kCapEs[ci], kCapEn[ci], kCapPt[ci], kCapHi[ci], kCapAr[ci]);
-            dl->AddText(ImVec2(itemX + 6.0f, caps[i].y), NullTheme::WithAlpha(NullTheme::TextSubtle(), reveal), cap);
-        }
-
-        static std::string s_swKey;
-        static float s_swT = 1.0f;
-        for (int i = 0; i < placedN; ++i)
-        {
-            const SideItem* itp = placed[i].it;
-            const float y = placed[i].y;
-            const std::string sid = std::string("##lx_side_") + std::to_string(static_cast<int>(itp->tab));
-            ImGui::SetCursorScreenPos(ImVec2(itemX, y));
+            const SideItem* itp = items[i].it;
+            const float x = barX + pad + i * (itemW + gap);
+            const std::string sid = std::string("##lx_tab_") + std::to_string(static_cast<int>(itp->tab));
+            ImGui::SetCursorScreenPos(ImVec2(x, itemY));
             ImGui::InvisibleButton(sid.c_str(), ImVec2(itemW, itemH));
             const bool hov = ImGui::IsItemHovered();
             if (ImGui::IsItemClicked())
                 state.tab = itp->tab;
-
             const bool active = (state.tab == itp->tab);
-            if (hov && !active)
+            const float pa = reveal;
+            ImVec2 pMin(x, itemY), pMax(x + itemW, itemY + itemH);
+            if (active)
             {
-                if (s_swKey != sid) { s_swKey = sid; s_swT = 0.0f; }
-                s_swT = (std::min)(1.0f, s_swT + ImGui::GetIO().DeltaTime * 3.2f);
-                if (s_swT < 1.0f)
-                {
-                    const float bx = itemX + (itemW + 80.0f) * s_swT - 40.0f;
-                    dl->PushClipRect(ImVec2(itemX + 2.0f, y + 2.0f), ImVec2(itemX + itemW - 2.0f, y + itemH - 2.0f), true);
-                    dl->AddRectFilledMultiColor(ImVec2(bx - 40.0f, y), ImVec2(bx, y + itemH),
-                        IM_COL32(255, 255, 255, 0), IM_COL32(210, 255, 232, 24),
-                        IM_COL32(210, 255, 232, 24), IM_COL32(255, 255, 255, 0));
-                    dl->AddRectFilledMultiColor(ImVec2(bx, y), ImVec2(bx + 40.0f, y + itemH),
-                        IM_COL32(210, 255, 232, 24), IM_COL32(255, 255, 255, 0),
-                        IM_COL32(255, 255, 255, 0), IM_COL32(210, 255, 232, 24));
-                    dl->PopClipRect();
-                }
-                dl->AddRectFilled(ImVec2(itemX, y), ImVec2(itemX + itemW, y + itemH), NullTheme::WithAlpha(accent, 0.05f), 10.0f);
+                dl->AddRectFilled(pMin, pMax, NullTheme::WithAlpha(accent, 0.88f * pa), 8.0f);
+                dl->AddRect(pMin, pMax, NullTheme::WithAlpha(NullTheme::TextBright(), 0.18f * pa), 8.0f, 0, 1.0f);
             }
-
+            else if (hov)
+            {
+                dl->AddRectFilled(pMin, pMax, IM_COL32(255, 255, 255, 16), 8.0f);
+            }
             const char* lbl = LangPick(state, itp->es, itp->en, itp->pt, itp->hi, itp->ar);
-            const ImU32 col = active ? NullTheme::WithAlpha(accent, reveal)
+            float fs = 11.0f;
+            ImVec2 lSz = boldF->CalcTextSizeA(fs, FLT_MAX, 0.0f, lbl);
+            const float maxTextW = itemW - 8.0f;
+            if (lSz.x > maxTextW && lSz.x > 0.0f)
+                fs = (std::max)(8.5f, fs * (maxTextW / lSz.x));
+            lSz = boldF->CalcTextSizeA(fs, FLT_MAX, 0.0f, lbl);
+            const ImU32 col = active ? IM_COL32(255, 255, 255, static_cast<int>(255.0f * pa))
                                      : (hov ? NullTheme::WithAlpha(NullTheme::TextBright(), reveal)
-                                            : NullTheme::WithAlpha(ImVec4(0.86f, 0.94f, 0.89f, 1.0f), 0.86f * reveal));
-            ImVec2 lSz = ImGui::CalcTextSize(lbl);
-            dl->AddText(ImVec2(itemX + 16.0f, y + (itemH - lSz.y) * 0.5f), col, lbl);
+                                            : NullTheme::WithAlpha(NullTheme::TextMuted(), 0.90f * reveal));
+            dl->AddText(boldF, fs, ImVec2(x + (itemW - lSz.x) * 0.5f, itemY + (itemH - lSz.y) * 0.5f), col, lbl);
         }
         ImGui::PopFont();
-
-        // Vertical separation between sidebar and content pane (soft green glow line).
-        const float divX = kSidebarX + kSidebarW + 10.0f;
-        dl->AddLine(ImVec2(divX, kSidebarY + 4.0f), ImVec2(divX, winH - 22.0f), NullTheme::WithAlpha(accent, 0.10f), 4.0f);
-        dl->AddLine(ImVec2(divX, kSidebarY + 10.0f), ImVec2(divX, winH - 28.0f), NullTheme::WithAlpha(accent, 0.30f), 1.0f);
 
         return action;
     }
@@ -696,7 +645,7 @@ namespace NullSim
             float a = (std::min)(1.0f, state.toastTimer);
             dl->AddRectFilled(ImVec2(208.0f, winH - 30.0f), ImVec2(210.5f, winH - 16.0f), NullTheme::WithAlpha(accent, a));
             dl->AddText(regF, 12.5f, ImVec2(218.0f, winH - 29.0f),
-                        IM_COL32(230, 230, 236, static_cast<int>(a * 235.0f)), state.toastText.c_str());
+                        NullTheme::U32(NullTheme::TextBright(), a), state.toastText.c_str());
         }
 
         // Thin accent outer border (curved to match the rounded main window)

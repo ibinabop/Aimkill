@@ -83,6 +83,9 @@ namespace NullWidgets
     // Task 5: real ImGui Checkbox / SliderFloat / SliderInt based rows (styled cards)
     bool CheckRow(const char* id, const char* label, bool* value, const ImVec4& accent, float width,
                   bool disabled = false, const char* disabledTag = nullptr);
+    // NULL V1 style toggle row: label on the left, pill switch on the right.
+    // Enabled rows/track highlight green; the rest of the UI keeps the accent.
+    bool V1ToggleRow(const char* id, const char* label, bool* value, const ImVec4& accent, float width);
     bool SliderRowF(const char* id, const char* label, float* value, float minV, float maxV,
                     const ImVec4& accent, float width, const char* fmt = "%.0f", const char* suffix = nullptr,
                     bool disabled = false, const char* disabledTag = nullptr);
